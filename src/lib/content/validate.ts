@@ -61,7 +61,6 @@ const booksFrontmatterSchema = z.object({
   aliases: z.array(z.string()).min(1, "must have at least one alias"),
   authors: z.array(z.string()).min(1, "must have at least one author"),
   isbn: z.string().optional(),
-  read_date: isoDateString.optional(),
   pubYear: yearNumber.optional(),
   publisher: z.string().optional(),
   cover: z.string().optional(),
@@ -202,7 +201,6 @@ function applyBooksDefaults(parsed: z.infer<typeof booksFrontmatterSchema>): Boo
     status: parsed.status ?? "published",
   };
   if (parsed.isbn !== undefined) result.isbn = parsed.isbn;
-  if (parsed.read_date !== undefined) result.read_date = parsed.read_date;
   if (parsed.pubYear !== undefined) result.pubYear = parsed.pubYear;
   if (parsed.publisher !== undefined) result.publisher = parsed.publisher;
   if (parsed.cover !== undefined) result.cover = parsed.cover;

@@ -9,7 +9,6 @@ const BASE_PROPS = {
   isbn: "9784873119045",
   pubYear: 2019,
   publisher: "O'Reilly",
-  readDate: "2024-08-01",
 } as const;
 
 describe("BookHeader", () => {
