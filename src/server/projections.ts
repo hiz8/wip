@@ -2,7 +2,6 @@ import { getAllNotes } from "./notes.ts";
 import { getGlossaryGroupedIndex } from "./glossary.ts";
 import { getAllBooks, getBookCoverMap } from "./books.ts";
 import type { FuriganaGroup } from "@/lib/glossary/groupByFurigana.ts";
-import { compareByUpdatedDesc } from "@/lib/content/sort.ts";
 import { parentFolderName } from "@/lib/content/paths.ts";
 
 // XxxIndexItem はページ (一覧・タグ別一覧) が表示するフィールドのみを持つ。
@@ -50,7 +49,7 @@ export interface BookIndexItem {
   slug: string;
   title: string;
   authors: string[];
-  readDate: string | null;
+  pubYear: number | null;
   coverUrl: string | null;
 }
 
@@ -97,20 +96,13 @@ export async function projectGlossaryIndex(): Promise<GlossaryGroupSectionDto[]>
 export async function projectBooksIndex(): Promise<BookListItem[]> {
   const books = await getAllBooks();
   const covers = await getBookCoverMap();
-  return books
-    .map((book) => ({
-      slug: book.slug,
-      title: book.title,
-      authors: book.frontmatter.authors,
-      readDate: book.frontmatter.read_date ?? null,
-      tags: book.frontmatter.tags ?? [],
-      coverUrl: covers.get(book.slug) ?? null,
-    }))
-    .toSorted(
-      // 読了日の新しい順。read_date を持たないものは ("" が最小値となり) 末尾へ。
-      compareByUpdatedDesc<BookListItem>(
-        (it) => it.readDate ?? "",
-        (it) => it.slug,
-      ),
-    );
+  // 並び順 (pubYear 降順 → 書名順) は getAllBooks のものをそのまま使う。
+  return books.map((book) => ({
+    slug: book.slug,
+    title: book.title,
+    authors: book.frontmatter.authors,
+    pubYear: book.frontmatter.pubYear ?? null,
+    tags: book.frontmatter.tags ?? [],
+    coverUrl: covers.get(book.slug) ?? null,
+  }));
 }

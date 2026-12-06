@@ -7,7 +7,7 @@ interface BookTileProps {
   slug: string;
   title: string;
   authors: readonly string[];
-  readDate: string | null;
+  pubYear: number | null;
   coverUrl: string | null;
 }
 
@@ -102,8 +102,8 @@ const styles = stylex.create({
 // defaultMarker はタイル全体を cover の when.ancestor(":hover") の観測対象にする。
 const TILE_STYLE = [styles.tile, stylex.defaultMarker()];
 
-// Books 一覧の書影タイル (書影 + タイトル + 著者 + 読了月)。タイル全体がリンク。
-export function BookTile({ slug, title, authors, readDate, coverUrl }: BookTileProps) {
+// Books 一覧の書影タイル (書影 + タイトル + 著者 + 発行年)。タイル全体がリンク。
+export function BookTile({ slug, title, authors, pubYear, coverUrl }: BookTileProps) {
   const params = useMemo(() => ({ isbn: slug }), [slug]);
   return (
     <Link to="/books/$isbn" params={params} {...stylex.props(TILE_STYLE)}>
@@ -128,9 +128,9 @@ export function BookTile({ slug, title, authors, readDate, coverUrl }: BookTileP
       </span>
       <span {...stylex.props(styles.title)}>{title}</span>
       {authors.length > 0 && <span {...stylex.props(styles.author)}>{authors.join(", ")}</span>}
-      {readDate !== null && (
-        <time dateTime={readDate} {...stylex.props(styles.date)}>
-          {readDate.slice(0, 7)}
+      {pubYear !== null && (
+        <time dateTime={String(pubYear)} {...stylex.props(styles.date)}>
+          {pubYear}
         </time>
       )}
     </Link>

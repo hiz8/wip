@@ -65,7 +65,6 @@ export interface BookDetail {
   authors: string[];
   pubYear: number | null;
   publisher: string | null;
-  readDate: string | null;
   summary: string | null;
   tags: string[];
   coverUrl: string | null;
@@ -185,7 +184,6 @@ export const getBookDetailData = createServerFn({ method: "GET" })
       authors: book.frontmatter.authors,
       pubYear: book.frontmatter.pubYear ?? null,
       publisher: book.frontmatter.publisher ?? null,
-      readDate: book.frontmatter.read_date ?? null,
       summary: book.frontmatter.summary ?? null,
       tags: book.frontmatter.tags ?? [],
       coverUrl: covers.get(book.slug) ?? null,
