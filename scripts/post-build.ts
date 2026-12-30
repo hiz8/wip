@@ -53,8 +53,8 @@ async function main(): Promise<void> {
     writeFeed(dataset),
     writeBlogFeed(blogModel, config.content.blog.feedMaxItems),
   ]);
-  await runPagefind();
   await decodePrerenderedPaths();
+  await runPagefind();
 
   console.log("[post-build] images, sitemap, feed, pagefind index written under dist/client/");
 }
@@ -65,8 +65,9 @@ const PIPELINE_ARTIFACT_DIRS = new Set(["assets", "images", "pagefind", "__tsr"]
 
 // prerender は crawlLinks の href をエンコード形のままディレクトリ名にするが、
 // Cloudflare Static Assets はリクエストパスを一度デコードしてから照合するため、
-// エンコード形の名前は 404 になる。ディスク名をデコード形へ揃える (Pagefind の後に
-// 実行することで、生成済みリンクはエンコード形 = 正しい URL 表記のまま保たれる)。
+// エンコード形の名前は 404 になる。ディスク名をデコード形へ揃える。
+// Pagefind (1.6 以降) はディスク名を percent-encode して検索結果の URL を作るため、
+// 必ず索引作成の前に実行する (後だと %E3 が %25E3 になりリンクが切れる)。
 // dist 直下のファイル (public/ 由来) は対象外。
 async function decodePrerenderedPaths(): Promise<void> {
   const top = await readdir(DIST_DIR, { withFileTypes: true });
