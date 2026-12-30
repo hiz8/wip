@@ -78,6 +78,8 @@ function appendSections(entries: readonly TocEntry[]): Map<string, HTMLElement> 
 }
 
 const NO_ENTRIES: readonly TocEntry[] = [];
+// ENTRIES と id を共有しつつ一覧としては異なる目次。古い active が残っていれば検出できる。
+const SAME_ID_ENTRIES = ENTRIES.filter((entry) => entry.depth === 2);
 const SINGLE_ENTRY: readonly TocEntry[] = [{ depth: 2, text: "Only", id: "only" }];
 
 // 単一の要素で getBoundingClientRect をスタブする。restore 用のコールバックを
@@ -160,6 +162,20 @@ describe("Toc", () => {
       ]);
     });
     expect(activeLinks()).toEqual(new Set(["First"]));
+  });
+
+  it("対応する section がない見出し一覧に変わったら active を解除する", () => {
+    const sections = appendSections(ENTRIES);
+    const { rerender } = render(<Toc entries={ENTRIES} />);
+    const target = sections.get("first")!;
+    act(() => {
+      instances[0]!.fire([{ target, isIntersecting: true, boundingClientRect: { top: 0 } }]);
+    });
+    expect(activeLinks()).toEqual(new Set(["First"]));
+
+    for (const section of sections.values()) section.remove();
+    rerender(<Toc entries={SAME_ID_ENTRIES} />);
+    expect(activeLinks()).toEqual(new Set());
   });
 
   it("ignores the spurious initial 'not intersecting' callback", () => {

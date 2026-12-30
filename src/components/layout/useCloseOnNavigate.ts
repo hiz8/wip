@@ -9,5 +9,6 @@ export function useCloseOnNavigate(close: () => void): void {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     close();
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- pathname は値を使わず、遷移を検知する契機として含める
   }, [pathname, close]);
 }
