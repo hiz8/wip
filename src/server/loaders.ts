@@ -87,8 +87,8 @@ export interface BookDetail {
 
 export const getNotesIndexData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .handler(
-    async (): Promise<NoteIndexItem[]> => (await projectNotesIndex()).map((item) => omitTags(item)),
+  .handler(async (): Promise<NoteIndexItem[]> =>
+    (await projectNotesIndex()).map((item) => omitTags(item)),
   );
 
 const noteSlugSchema = z.object({ slug: z.string().min(1) });
@@ -124,12 +124,11 @@ export const getNotesTreeData = createServerFn({ method: "GET" })
 
 export const getGlossaryIndexData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .handler(
-    async (): Promise<GlossaryIndexSection[]> =>
-      (await projectGlossaryIndex()).map((section) => ({
-        name: section.name,
-        items: section.items.map((item) => omitTags(item)),
-      })),
+  .handler(async (): Promise<GlossaryIndexSection[]> =>
+    (await projectGlossaryIndex()).map((section) => ({
+      name: section.name,
+      items: section.items.map((item) => omitTags(item)),
+    })),
   );
 
 const glossarySlugSchema = z.object({ slug: z.string().min(1) });
@@ -164,8 +163,8 @@ export const getGlossaryTreeData = createServerFn({ method: "GET" })
 
 export const getBooksIndexData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .handler(
-    async (): Promise<BookIndexItem[]> => (await projectBooksIndex()).map((item) => omitTags(item)),
+  .handler(async (): Promise<BookIndexItem[]> =>
+    (await projectBooksIndex()).map((item) => omitTags(item)),
   );
 
 const bookIsbnSchema = z.object({ isbn: z.string().min(1) });
@@ -213,9 +212,8 @@ export const getNotesTagsData = createServerFn({ method: "GET" })
 export const getNotesByTagData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
   .validator((value: unknown) => tagSlugSchema.parse(value))
-  .handler(
-    async ({ data }): Promise<NoteIndexItem[]> =>
-      filterByTag(await projectNotesIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
+  .handler(async ({ data }): Promise<NoteIndexItem[]> =>
+    filterByTag(await projectNotesIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
   );
 
 export const getGlossaryTagsData = createServerFn({ method: "GET" })
@@ -243,9 +241,8 @@ export const getBooksTagsData = createServerFn({ method: "GET" })
 export const getBooksByTagData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
   .validator((value: unknown) => tagSlugSchema.parse(value))
-  .handler(
-    async ({ data }): Promise<BookIndexItem[]> =>
-      filterByTag(await projectBooksIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
+  .handler(async ({ data }): Promise<BookIndexItem[]> =>
+    filterByTag(await projectBooksIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
   );
 
 export const getBlogTreeData = createServerFn({ method: "GET" })

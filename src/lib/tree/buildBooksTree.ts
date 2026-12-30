@@ -3,15 +3,13 @@ import type { TreeNode, TreeNoteNode } from "./buildTree.ts";
 
 export function buildBooksTree(items: readonly RenderedBook[]): TreeNode[] {
   const sorted = items.toSorted(compareBooks);
-  return sorted.map(
-    (item): TreeNoteNode => ({
-      kind: "note",
-      id: `books:${item.slug}`,
-      slug: item.slug,
-      title: item.title || item.slug,
-      path: `books/${item.slug}`,
-    }),
-  );
+  return sorted.map((item): TreeNoteNode => ({
+    kind: "note",
+    id: `books:${item.slug}`,
+    slug: item.slug,
+    title: item.title || item.slug,
+    path: `books/${item.slug}`,
+  }));
 }
 
 function compareBooks(a: RenderedBook, b: RenderedBook): number {

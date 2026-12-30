@@ -60,12 +60,8 @@ export interface Work {
   urls: { type: "website" | "github"; url: string }[];
 }
 
-export const WORKS: Work[] = [
-  /* 6 件、表示順 (降順) で直書き */
-];
-export const ARCHIVED: Work[] = [
-  /* 6 件、表示順 (降順) で直書き */
-];
+export const WORKS: Work[] = [/* 6 件、表示順 (降順) で直書き */];
+export const ARCHIVED: Work[] = [/* 6 件、表示順 (降順) で直書き */];
 ```
 
 `hiz.blue` の `id` 降順ソートは、配列を**表示順で直書き**して runtime ソートを
