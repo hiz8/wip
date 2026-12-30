@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { type Key } from "react-aria-components";
 import type { TreeNode } from "@/lib/tree/buildTree.ts";
 import { findFolderAncestors } from "@/lib/tree/buildTree.ts";
@@ -65,20 +65,6 @@ const styles = stylex.create({
   },
 });
 
-function collectAllFolderIds(nodes: readonly TreeNode[]): string[] {
-  const out: string[] = [];
-  const walk = (subset: readonly TreeNode[]) => {
-    for (const node of subset) {
-      if (node.kind === "folder") {
-        out.push(node.id);
-        walk(node.children);
-      }
-    }
-  };
-  walk(nodes);
-  return out;
-}
-
 export function TreeSidebar({ tree, activeSlug, treeKind }: TreeSidebarProps) {
   const copy = COPY[treeKind];
   const [query, setQuery] = useState("");
@@ -87,33 +73,24 @@ export function TreeSidebar({ tree, activeSlug, treeKind }: TreeSidebarProps) {
   }, [tree, activeSlug]);
   const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => new Set<Key>(initialExpanded));
 
-  const { tree: filteredTree, matchedFolderIds } = useMemo(
-    () => filterTree(tree, query),
-    [tree, query],
-  );
+  const { tree: filteredTree } = useMemo(() => filterTree(tree, query), [tree, query]);
 
-  useEffect(() => {
-    if (query.trim() === "") return;
-    setExpandedKeys((prev) => {
-      const next = new Set<Key>(prev);
-      const ids =
-        matchedFolderIds.length > 0 ? matchedFolderIds : collectAllFolderIds(filteredTree);
-      let changed = false;
-      for (const id of ids) {
-        if (!next.has(id)) {
-          next.add(id);
-          changed = true;
-        }
-      }
-      return changed ? next : prev;
-    });
-  }, [query, matchedFolderIds, filteredTree]);
+  // 検索に一致したフォルダを開く。開いたフォルダは検索を消しても閉じない。
+  const handleQueryChange = useCallback(
+    (nextQuery: string) => {
+      setQuery(nextQuery);
+      if (nextQuery.trim() === "") return;
+      const { matchedFolderIds } = filterTree(tree, nextQuery);
+      setExpandedKeys((prev) => new Set<Key>([...prev, ...matchedFolderIds]));
+    },
+    [tree],
+  );
 
   return (
     <div {...stylex.props(styles.root)}>
       <TreeSearch
         value={query}
-        onChange={setQuery}
+        onChange={handleQueryChange}
         placeholder={copy.searchPlaceholder}
         ariaLabel={copy.searchAriaLabel}
       />

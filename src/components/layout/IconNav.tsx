@@ -79,7 +79,7 @@ export function IconNav() {
   const path = matches.at(-1)?.pathname ?? "/";
 
   const [searchOpen, setSearchOpen] = useState(false);
-  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
   useEffect(() => bindSlashShortcut(openSearch), [openSearch]);
 
   const menuSections = useMenuSections(RAIL_HIDE_QUERIES);

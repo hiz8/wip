@@ -46,8 +46,8 @@ const styles = stylex.create({
   },
 });
 
-function BacklinkBody({ ref }: { ref: BacklinkRef }) {
-  const { slug, title, type } = ref;
+function BacklinkBody({ backlink }: { backlink: BacklinkRef }) {
+  const { slug, title, type } = backlink;
   const slugParams = useMemo(() => ({ slug }), [slug]);
   const isbnParams = useMemo(() => ({ isbn: slug }), [slug]);
   if (type === "notes") {
@@ -80,12 +80,12 @@ export function Backlinks({ links }: BacklinksProps) {
     <section {...stylex.props(styles.section)} aria-label="Backlinks">
       <h2 {...stylex.props(styles.heading)}>Backlinks</h2>
       <ul {...stylex.props(styles.list)}>
-        {links.map((ref) => (
-          <li key={`${ref.type}:${ref.slug}`} {...stylex.props(styles.item)}>
+        {links.map((backlink) => (
+          <li key={`${backlink.type}:${backlink.slug}`} {...stylex.props(styles.item)}>
             <span {...stylex.props(styles.iconWrapper)} aria-hidden="true">
-              <ContentTypeIcon type={ref.type} size={14} />
+              <ContentTypeIcon type={backlink.type} size={14} />
             </span>
-            <BacklinkBody ref={ref} />
+            <BacklinkBody backlink={backlink} />
           </li>
         ))}
       </ul>

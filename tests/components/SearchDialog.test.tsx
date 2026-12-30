@@ -7,15 +7,16 @@ import { SearchDialog } from "@/components/common/SearchDialog.tsx";
 
 const pagefindCtor = vi.fn<(options: { element: HTMLElement }) => void>();
 
-// pagefind-ui.js (IIFE) が script onload 時に window.PagefindUI を生やす挙動を再現する。
 // 実物同様、コンストラクタが渡された element 配下に検索 input を同期的に設置する。
+function MockPagefindUI(this: object, options: { element: HTMLElement }) {
+  pagefindCtor(options);
+  const input = document.createElement("input");
+  input.className = "pagefind-ui__search-input";
+  options.element.append(input);
+}
+
+// pagefind-ui.js (IIFE) が script onload 時に window.PagefindUI を生やす挙動を再現する。
 function installPagefindGlobal(): void {
-  function MockPagefindUI(this: object, options: { element: HTMLElement }) {
-    pagefindCtor(options);
-    const input = document.createElement("input");
-    input.className = "pagefind-ui__search-input";
-    options.element.append(input);
-  }
   window.PagefindUI = MockPagefindUI as unknown as NonNullable<typeof window.PagefindUI>;
 }
 

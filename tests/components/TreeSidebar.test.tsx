@@ -62,6 +62,21 @@ describe("TreeSidebar", () => {
     expect(screen.queryByText("Vue Patterns")).not.toBeInTheDocument();
   });
 
+  it("検索に一致したノートを含むフォルダを開き、検索を消しても開いたままにする", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<TreeSidebar tree={sampleTree} activeSlug={null} treeKind="notes" />);
+    await waitFor(() => expect(screen.getByText("frontend")).toBeInTheDocument());
+    expect(screen.queryByText("React Hooks")).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole("textbox", { name: /filter/iu }), "hooks");
+    expect(screen.getByText("React Hooks")).toBeInTheDocument();
+    expect(screen.queryByText("Vue Patterns")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /clear/iu }));
+    expect(screen.getByText("React Hooks")).toBeInTheDocument();
+    expect(screen.getByText("Vue Patterns")).toBeInTheDocument();
+  });
+
   it("clears the filter via the clear button", async () => {
     const user = userEvent.setup();
     renderWithRouter(<TreeSidebar tree={sampleTree} activeSlug={null} treeKind="notes" />);

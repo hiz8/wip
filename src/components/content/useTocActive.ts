@@ -30,17 +30,11 @@ export function useTocActive(
     if (typeof window === "undefined") return;
     if (typeof IntersectionObserver === "undefined") return;
     const ids = idsKey === "" ? [] : idsKey.split("\n");
-    if (ids.length === 0) {
-      setActiveIds(EMPTY_SET);
-      return;
-    }
+    if (ids.length === 0) return;
     const knownIds = new Set(ids);
 
     const allSections = Array.from(document.querySelectorAll<HTMLElement>("[data-heading-id]"));
-    if (allSections.length === 0) {
-      setActiveIds(EMPTY_SET);
-      return;
-    }
+    if (allSections.length === 0) return;
 
     // reverse-scan で、TOC にない section を直前の既知 id に吸収する。
     const sectionToTocId = new Map<HTMLElement, string>();
@@ -57,10 +51,7 @@ export function useTocActive(
       else groupByTocId.set(currentTocId, [section]);
     }
 
-    if (groupByTocId.size === 0) {
-      setActiveIds(EMPTY_SET);
-      return;
-    }
+    if (groupByTocId.size === 0) return;
 
     const visibleSections = new Set<HTMLElement>();
     const everVisible = new Set<HTMLElement>();
@@ -103,7 +94,10 @@ export function useTocActive(
 
     for (const section of sectionToTocId.keys()) observer.observe(section);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      setActiveIds(EMPTY_SET);
+    };
   }, [idsKey, rootMargin]);
 
   return activeIds;
