@@ -6,6 +6,7 @@ import type {
   NotesFrontmatter,
 } from "@/types/content.ts";
 import type { SiteConfigParsed } from "@/lib/config/schema.ts";
+import { hasBookToc } from "./bookToc.ts";
 import { collectContentItems } from "./collect.ts";
 import {
   validateBlogFrontmatter,
@@ -30,6 +31,7 @@ export { pickContentTitle } from "./title.ts";
 export { BuildError, formatBuildError } from "./errors.ts";
 export type { BuildErrorCategory, BuildErrorDetails } from "./errors.ts";
 export { compareByUpdatedDesc } from "./sort.ts";
+export { hasBookToc } from "./bookToc.ts";
 
 export function collectNotes(config: SiteConfigParsed): Promise<ContentItem<NotesFrontmatter>[]> {
   return collectContentItems<NotesFrontmatter>({
@@ -52,13 +54,22 @@ export function collectGlossary(
   });
 }
 
-export function collectBooks(config: SiteConfigParsed): Promise<ContentItem<BooksFrontmatter>[]> {
-  return collectContentItems<BooksFrontmatter>({
+export async function collectBooks(
+  config: SiteConfigParsed,
+): Promise<ContentItem<BooksFrontmatter>[]> {
+  const items = await collectContentItems<BooksFrontmatter>({
     type: "books",
     vaultRoot: config.content.vaultRoot,
     path: config.content.books.path,
     validate: validateBooksFrontmatter,
   });
+  for (const item of items) {
+    // 目次は「原則載せる」規約のため、欠落は警告に留めて過去分の埋め戻しリストとして使う
+    if (!hasBookToc(item.body)) {
+      console.warn(`[books] ${item.filePath}: 「## 目次」見出しがありません`);
+    }
+  }
+  return items;
 }
 
 export async function collectBlog(

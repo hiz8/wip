@@ -27,7 +27,6 @@ export interface BooksFrontmatter extends BaseFrontmatter {
   aliases: string[];
   authors: string[];
   isbn?: string;
-  read_date?: string;
   pubYear?: number;
   publisher?: string;
   cover?: string;

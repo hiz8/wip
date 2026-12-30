@@ -38,19 +38,10 @@ function BookDetail() {
         isbn={book.isbn}
         pubYear={book.pubYear}
         publisher={book.publisher}
-        readDate={book.readDate}
         coverUrl={book.coverUrl}
       />
     ),
-    [
-      book.title,
-      book.authors,
-      book.isbn,
-      book.pubYear,
-      book.publisher,
-      book.readDate,
-      book.coverUrl,
-    ],
+    [book.title, book.authors, book.isbn, book.pubYear, book.publisher, book.coverUrl],
   );
   const crumb = useMemo<DetailCrumb>(
     () => ({ to: "/books", label: "Books", current: book.title }),

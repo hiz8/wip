@@ -9,7 +9,6 @@ interface BookHeaderProps {
   isbn: string;
   pubYear: number | null;
   publisher: string | null;
-  readDate: string | null;
   coverUrl: string | null;
 }
 
@@ -78,7 +77,6 @@ export function BookHeader({
   isbn,
   pubYear,
   publisher,
-  readDate,
   coverUrl,
 }: BookHeaderProps) {
   return (
@@ -120,12 +118,6 @@ export function BookHeader({
           <span {...stylex.props(styles.metaLabel)}>ISBN</span>
           {isbn}
         </p>
-        {readDate !== null && readDate.trim() !== "" && (
-          <p {...stylex.props(styles.metaRow)}>
-            <span {...stylex.props(styles.metaLabel)}>Read</span>
-            <time dateTime={readDate}>{readDate.slice(0, 10)}</time>
-          </p>
-        )}
       </div>
     </header>
   );

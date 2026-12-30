@@ -83,7 +83,7 @@ function BooksByTag() {
                   slug={book.slug}
                   title={book.title}
                   authors={book.authors}
-                  readDate={book.readDate}
+                  pubYear={book.pubYear}
                   coverUrl={book.coverUrl}
                 />
               </li>

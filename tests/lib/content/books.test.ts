@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { collectBooks } from "@/lib/content/index.ts";
 import { makeConfig } from "../../helpers/makeConfig.ts";
 
@@ -24,10 +24,16 @@ describe("collectBooks", () => {
     expect(refactoring?.frontmatter.publisher).toBe("O'Reilly");
   });
 
-  it("read_date は ISO 文字列として保持される", async () => {
-    const items = await collectBooks(makeConfig("vault"));
-    const sample = items.find((i) => i.slug === "9784000000001");
-    expect(sample?.frontmatter.read_date).toBeDefined();
-    expect(typeof sample?.frontmatter.read_date).toBe("string");
+  it("「## 目次」を持たない書籍だけを警告する", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await collectBooks(makeConfig("vault"));
+      const messages = warn.mock.calls.map((args) => String(args[0]));
+      expect(messages.some((m) => m.includes("9784000000000.md"))).toBe(true);
+      expect(messages.some((m) => m.includes("9784000000001.md"))).toBe(true);
+      expect(messages.some((m) => m.includes("9784873119045.md"))).toBe(false);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

@@ -35,7 +35,7 @@ const BASE_PROPS = {
   slug: "9784873119045",
   title: "リファクタリング",
   authors: ["Martin Fowler"],
-  readDate: "2024-05-01",
+  pubYear: 2019,
 } as const;
 
 // 書影なしのプレースホルダはタイトル・著者を載せた装飾なので aria-hidden で探す。
@@ -67,5 +67,19 @@ describe("BookTile", () => {
     expect(img?.getAttribute("src")).toBe("/images/sample-cover.png");
     expect(img?.getAttribute("alt")).toBe("");
     expect(findPlaceholder()).toBeUndefined();
+  });
+
+  it("発行年を表示し、pubYear が null なら表示しない", async () => {
+    const { unmount } = renderWithRouter(<BookTile {...BASE_PROPS} coverUrl={null} />);
+    await waitFor(() => expect(document.querySelector("time")).not.toBeNull());
+    expect(document.querySelector("time")?.textContent).toBe("2019");
+    expect(document.querySelector("time")?.getAttribute("datetime")).toBe("2019");
+    unmount();
+
+    renderWithRouter(<BookTile {...BASE_PROPS} pubYear={null} coverUrl={null} />);
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: /リファクタリング/u })).toBeInTheDocument(),
+    );
+    expect(document.querySelector("time")).toBeNull();
   });
 });

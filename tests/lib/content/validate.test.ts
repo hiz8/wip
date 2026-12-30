@@ -178,7 +178,7 @@ describe("validateBooksFrontmatter", () => {
     ).toThrowError(BuildError);
   });
 
-  it("read_date は ISO 日付として保持される", () => {
+  it("廃止した read_date が残っていてもエラーにせず捨てる", () => {
     const fm = validateBooksFrontmatter(
       {
         aliases: ["x"],
@@ -187,7 +187,7 @@ describe("validateBooksFrontmatter", () => {
       },
       "Books/x.md",
     );
-    expect(fm.read_date).toBe("2024-08-01T00:00:00.000Z");
+    expect(fm).not.toHaveProperty("read_date");
   });
 });
 

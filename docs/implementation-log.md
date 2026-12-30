@@ -1281,6 +1281,27 @@ UI コンポーネントをアプリ全体 (Vault 接続 + SSG) を起動せず�
 - Storybook dev では `@stylexjs/unplugin` の transformIndexHtml link 注入が iframe.html に届かないため、`preview.tsx` が `/virtual:stylex.css` の link を手動追加している (本番ビルドではバンドルされるため不要)。unplugin 側の改善でこの回避策が不要になったら削除する
 - 新しいストーリーは既存 4 件を雛形にする。`Link` 依存・react-aria overlay とも preview.tsx の decorator だけで動き、ストーリー側の追加設定は不要
 
+## Books: 読了日の廃止と目次規約 ✅ (2026-12-03)
+
+Books を「自分の読書記録」として位置づけ直し、本文テンプレートと目次フォーマットを `docs/content-spec.md` に定めた。
+
+### 達成範囲
+
+- `read_date` を frontmatter スキーマ・型・詳細ページ (`BookHeader`)・一覧タイル (`BookTile`) から削除。既存 Vault に残っていても zod の既定動作 (未知キーの除去) で無視され、エラーにはならない
+- Books 一覧 / タグ別一覧の並び順を、読了日降順から `getAllBooks` の順 (`pubYear` 降順 → 書名順、`pubYear` なしは末尾) に統一。ツリーとも一致する
+- `BookTile` の日付表示を読了月から発行年に変更
+- `## 目次` 見出しを持たない公開書籍をビルド時に `console.warn` で通知 (エラーにはしない)
+
+### 公開 API / 主要ファイル
+
+- `src/lib/content/bookToc.ts` — `hasBookToc(body)`。フェンスコードブロック内の行は除外する
+- `src/lib/content/index.ts` — `collectBooks` が目次欠落を警告する
+
+### 設計判断
+
+- 目次の欠落は「原則載せる」規約に対する未着手リストとして扱うため、strict モードでもエラーにしない
+- 目次ブロックの専用表示 (remark プラグインによる識別・装飾) は見送り。`## 目次` 固定の規約にしたので後から追加できる
+
 ## ログ更新ルール
 
 - フェーズ完了時にこのファイルを更新する (達成範囲・公開 API・主要ファイル・設計判断)
