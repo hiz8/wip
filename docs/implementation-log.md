@@ -1215,6 +1215,7 @@ Cloudflare Workers (Static Assets のみ、Worker スクリプトなし) への�
 - 検索結果のリンクはトレイリングスラッシュ付き URL (`/blog/tags/Notion+UI/` 等) を指す (Pagefind がフォルダ形式の HTML からインデックスするため)。`html_handling: drop-trailing-slash` によりスラッシュなしの正規形へ 307 で寄るため動作・ポリシーとも整合する (リダイレクト 1 hop は許容)
 - Cloudflare はパス中の `+` を `%2B` へ正規化リダイレクトする (`/blog/tags/Notion+UI` → `/blog/tags/Notion%2BUI`)。`html_handling` 変更以前の本番でも発生していた Cloudflare 自体の挙動で、`%2B` は `+` と同一パスの別表記なので実害なし。SPA 遷移ではアドレスバーに `+`、リロード後は `%2B` と表示が揺れる点だけ既知事項として残る
 - prerender のエンコード形出力は上流 (tanstack/router の start-plugin-core、1.171.19 時点) の挙動。将来のバージョンで crawl リンクもデコードされるようになったら `decodePrerenderedPaths` は no-op になる (renamed 0 件ログで気付ける) ので、その時点で削除を検討
+- **post-build の順序変更 (2026-12-30、Pagefind 1.6.0 への更新に伴う)**: `decodePrerenderedPaths` を Pagefind の**後**から**前**へ移した。Pagefind 1.5 系はディスク名をそのまま検索結果の URL にしていたが、1.6.0 はディスク名を percent-encode するため、エンコード形のまま索引を作ると `%25E3…` と二重エンコードされてリンクが切れる。ビルドもテストも成功したまま壊れるので、Pagefind やこの順序を変更したときは `wrangler dev` で日本語 URL の検索結果をクリックして確認する
 
 ## ナビのオーバーフローメニュー (ドットメニュー) ✅ (2026-07-11)
 
