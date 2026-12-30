@@ -62,7 +62,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "eslint": "10.17.0",
     "jsdom": "31.3.0",
-    "oxfmt": "0.55.0",
+    "oxfmt": "0.57.0",
     "oxlint": "1.78.0",
     "pagefind": "1.5.2",
     "storybook": "11.1.0",
