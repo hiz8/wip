@@ -26,6 +26,7 @@ export default defineConfig({
         "_site/**",
         "TIL/**",
         "Templates/**",
+        "tmp/**",
         "CLAUDE.md",
       ],
     },
