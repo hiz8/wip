@@ -393,12 +393,8 @@ const fadeInUp = stylex.keyframes({
 });
 
 const transitionClass = stylex.viewTransitionClass({
-  group: {
-    /* ::view-transition-group styles */
-  },
-  imagePair: {
-    /* ::view-transition-image-pair styles */
-  },
+  group: {/* ::view-transition-group styles */},
+  imagePair: {/* ::view-transition-image-pair styles */},
   old: { animationDuration: "2s" },
   new: { animationName: fadeInUp },
 });
