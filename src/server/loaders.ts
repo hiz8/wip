@@ -96,7 +96,7 @@ const noteSlugSchema = z.object({ slug: z.string().min(1) });
 
 export const getNoteDetailData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => noteSlugSchema.parse(value))
+  .validator((value: unknown) => noteSlugSchema.parse(value))
   .handler(async ({ data }): Promise<NoteDetail | null> => {
     const note = await getNoteBySlug(data.slug);
     if (!note) return null;
@@ -137,7 +137,7 @@ const glossarySlugSchema = z.object({ slug: z.string().min(1) });
 
 export const getGlossaryDetailData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => glossarySlugSchema.parse(value))
+  .validator((value: unknown) => glossarySlugSchema.parse(value))
   .handler(async ({ data }): Promise<GlossaryDetail | null> => {
     const term = await getGlossaryTermBySlug(data.slug);
     if (!term) return null;
@@ -173,7 +173,7 @@ const bookIsbnSchema = z.object({ isbn: z.string().min(1) });
 
 export const getBookDetailData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => bookIsbnSchema.parse(value))
+  .validator((value: unknown) => bookIsbnSchema.parse(value))
   .handler(async ({ data }): Promise<BookDetail | null> => {
     const book = await getBookByIsbn(data.isbn);
     if (!book) return null;
@@ -214,7 +214,7 @@ export const getNotesTagsData = createServerFn({ method: "GET" })
 
 export const getNotesByTagData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => tagSlugSchema.parse(value))
+  .validator((value: unknown) => tagSlugSchema.parse(value))
   .handler(
     async ({ data }): Promise<NoteIndexItem[]> =>
       filterByTag(await projectNotesIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
@@ -229,7 +229,7 @@ export const getGlossaryTagsData = createServerFn({ method: "GET" })
 
 export const getGlossaryByTagData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => tagSlugSchema.parse(value))
+  .validator((value: unknown) => tagSlugSchema.parse(value))
   .handler(async ({ data }): Promise<GlossaryIndexItem[]> => {
     const sections = await projectGlossaryIndex();
     return filterByTag(
@@ -244,7 +244,7 @@ export const getBooksTagsData = createServerFn({ method: "GET" })
 
 export const getBooksByTagData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => tagSlugSchema.parse(value))
+  .validator((value: unknown) => tagSlugSchema.parse(value))
   .handler(
     async ({ data }): Promise<BookIndexItem[]> =>
       filterByTag(await projectBooksIndex(), decodeTagSlug(data.tag)).map((item) => omitTags(item)),
@@ -261,7 +261,7 @@ const blogIndexSchema = z.object({ page: z.number().int().min(1) });
 
 export const getBlogIndexData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => blogIndexSchema.parse(value))
+  .validator((value: unknown) => blogIndexSchema.parse(value))
   .handler(async ({ data }): Promise<BlogListPageDto | null> => {
     const model = await getBlogModel();
     return projectBlogListPage(model, null, data.page);
@@ -271,7 +271,7 @@ const blogTagsetSchema = z.object({ tagset: z.string().min(1), page: z.number().
 
 export const getBlogTagsetData = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
-  .inputValidator((value: unknown) => blogTagsetSchema.parse(value))
+  .validator((value: unknown) => blogTagsetSchema.parse(value))
   .handler(async ({ data }): Promise<BlogListPageDto | null> => {
     const model = await getBlogModel();
     return projectBlogListPage(model, data.tagset, data.page);
