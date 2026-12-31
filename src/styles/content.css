@@ -91,12 +91,12 @@
     border-block-start: 1px solid var(--prose-border-subtle);
   }
 
-  /* プレーンな blockquote のみ — callout (blockquote[data-callout]) は下で
+  /* 引用と callout に左ボーダーは付けない。左の線は目次の現在地 (Toc.tsx) だけに使う。
+     プレーンな blockquote のみ — callout (blockquote[data-callout]) は下で
      別途スタイルする。 */
   [data-content-body] blockquote:not([data-callout]) {
     margin-block: 1rem;
     padding-inline-start: 1rem;
-    border-inline-start: 3px solid var(--prose-border);
     color: var(--prose-muted);
   }
 
@@ -182,8 +182,6 @@
     margin-block: 1rem;
     padding-block: 0.75rem;
     padding-inline: 1rem;
-    border-inline-start-width: 3px;
-    border-inline-start-style: solid;
     border-radius: 0.5rem;
   }
 
@@ -198,7 +196,6 @@
 
   [data-content-body] blockquote[data-callout="note"] {
     background-color: var(--callout-note-bg);
-    border-inline-start-color: var(--callout-note-border);
   }
   [data-content-body] blockquote[data-callout="note"]::before {
     content: "ⓘ " attr(data-callout-title, "Note");
@@ -206,7 +203,6 @@
 
   [data-content-body] blockquote[data-callout="quote"] {
     background-color: var(--callout-quote-bg);
-    border-inline-start-color: var(--callout-quote-border);
   }
   [data-content-body] blockquote[data-callout="quote"]::before {
     content: "❝ " attr(data-callout-title, "Quote");
@@ -214,7 +210,6 @@
 
   [data-content-body] blockquote[data-callout="tip"] {
     background-color: var(--callout-tip-bg);
-    border-inline-start-color: var(--callout-tip-border);
   }
   [data-content-body] blockquote[data-callout="tip"]::before {
     content: "💡 " attr(data-callout-title, "Tip");
@@ -222,7 +217,6 @@
 
   [data-content-body] blockquote[data-callout="info"] {
     background-color: var(--callout-info-bg);
-    border-inline-start-color: var(--callout-info-border);
   }
   [data-content-body] blockquote[data-callout="info"]::before {
     content: "🔗 " attr(data-callout-title, "Info");
@@ -230,7 +224,6 @@
 
   [data-content-body] blockquote[data-callout="warning"] {
     background-color: var(--callout-warning-bg);
-    border-inline-start-color: var(--callout-warning-border);
   }
   [data-content-body] blockquote[data-callout="warning"]::before {
     content: "⚠ " attr(data-callout-title, "Warning");
@@ -238,11 +231,12 @@
 
   /* Marginalia レイアウト (Tufte CSS に着想)。callout と脚注 aside は既定では
      インラインで流れ、>=1024px で周囲のガターに float する。左右の振り分けは
-     >=1280px で有効になり、ビルド時に `assignMarginaliaSides` が付与する
+     1280px 以上 (目次・バックリンク列を持つページでは 1760px 以上) で
+     有効になり、ビルド時に `assignMarginaliaSides` が付与する
      `data-side="left|right"` で制御する。狭いビューポートではインラインの脚注
      aside は隠れ、docs/ui-spec.md に従って末尾の FootnoteSection が引き継ぐ。
-     ブレークポイントは DetailLayout の `BP_DESKTOP_WIDE` (1280px) と AppShell の
-     `BP_DESKTOP` (1024px) をミラーする。 */
+     ブレークポイントは DetailLayout の `BP_DESKTOP` (1024px) /
+     `BP_DESKTOP_WIDE` (1280px) / `BP_DESKTOP_FULL` (1760px) をミラーする。 */
 
   [data-content-body] aside.footnote-aside {
     display: none;
@@ -281,7 +275,7 @@
 
     /* width + 負マージンにより、float ボックスをメインカラム (DetailLayout の
        minmax で 44rem に固定) の完全に外側に保ち、12rem のガター列の内側に、
-       RightSidebar へ向けた小さなバッファを取って収める。 */
+       目次列へ向けた小さなバッファを取って収める。 */
     [data-content-body] blockquote[data-callout],
     [data-content-body] aside.footnote-aside {
       float: right;
@@ -302,6 +296,17 @@
       clear: left;
       margin-inline-start: -12rem;
       margin-inline-end: 0;
+    }
+  }
+
+  /* 目次・バックリンク列を持つページでは、この幅に左ガターがない。 */
+  @media (min-width: 1280px) and (width < 1760px) {
+    [data-detail-side] [data-content-body] blockquote[data-callout][data-side="left"],
+    [data-detail-side] [data-content-body] aside.footnote-aside[data-side="left"] {
+      float: right;
+      clear: right;
+      margin-inline-start: 0;
+      margin-inline-end: -12rem;
     }
   }
 }

@@ -4,28 +4,23 @@
  * の双方が var(--callout-...) 経由で参照する。
  *
  * dark モードの背景上書きは [data-theme-resolved="dark"] でゲートする。これは
- * themeScript / useTheme が <html> に付与する。border 色は意図的に両モードで
- * 同一にしている。
+ * themeScript / useTheme が <html> に付与する。callout は枠線を持たず背景色だけで
+ * 囲みを示すため、dark の背景はページ背景と見分けられる明るさにしている。
  */
 @layer base {
   :root {
     --callout-note-bg: #eef4fb;
-    --callout-note-border: #5b8bc7;
     --callout-quote-bg: #f5f1e8;
-    --callout-quote-border: #8e7a3f;
     --callout-tip-bg: #eef7ee;
-    --callout-tip-border: #449448;
     --callout-info-bg: #eaf3f5;
-    --callout-info-border: #3a838f;
     --callout-warning-bg: #fcf3e6;
-    --callout-warning-border: #a87427;
   }
 
   [data-theme-resolved="dark"] {
-    --callout-note-bg: #1a2535;
-    --callout-quote-bg: #26221a;
-    --callout-tip-bg: #1a2a1d;
-    --callout-info-bg: #16282d;
-    --callout-warning-bg: #332618;
+    --callout-note-bg: #22344f;
+    --callout-quote-bg: #3a3426;
+    --callout-tip-bg: #233c2a;
+    --callout-info-bg: #1d3b43;
+    --callout-warning-bg: #463420;
   }
 }

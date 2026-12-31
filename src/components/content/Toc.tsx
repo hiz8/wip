@@ -6,23 +6,29 @@ import { useTocActive } from "./useTocActive.ts";
 
 interface TocProps {
   entries: readonly TocEntry[];
+  /** side: 見出し付きの独立した列。inline: 見出しを持つ折りたたみの中身。 */
+  variant?: "side" | "inline";
+}
+
+/** 見出しが 1 つ以下のページでは目次を出さない。 */
+export function hasToc(entries: readonly TocEntry[]): boolean {
+  return entries.length >= 2;
 }
 
 const styles = stylex.create({
   nav: {
-    position: "sticky",
-    top: space.s5,
-    maxHeight: `calc(100vh - ${space.s7})`,
+    minHeight: 0,
     overflowY: "auto",
     // reset.css は <html> に `scroll-behavior: smooth` を設定しているが、TOC の
     // 自己スクロールは <nav> 内で起きるため、このプロパティはここにも必要。
     scrollBehavior: "smooth",
-    fontSize: typography.fontSizeSm,
-    color: colors.textSecondary,
-    borderInlineStartWidth: "1px",
-    borderInlineStartStyle: "solid",
-    borderInlineStartColor: colors.borderSubtle,
-    paddingInlineStart: space.s3,
+  },
+  heading: {
+    marginBottom: space.s2,
+    fontSize: typography.fontSizeXs,
+    fontWeight: typography.weightSemibold,
+    lineHeight: typography.lineHeightNormal,
+    color: colors.textMuted,
   },
   list: {
     display: "flex",
@@ -30,6 +36,9 @@ const styles = stylex.create({
     listStyle: "none",
     margin: 0,
     padding: 0,
+    borderInlineStartWidth: 1,
+    borderInlineStartStyle: "solid",
+    borderInlineStartColor: colors.borderSubtle,
   },
   link: {
     display: "-webkit-box",
@@ -39,11 +48,13 @@ const styles = stylex.create({
     boxSizing: "border-box",
     paddingBlock: space.s1,
     paddingInline: space.s2,
-    marginInlineStart: `calc((${space.s3} + 2px) * -1)`,
-    borderInlineStartWidth: "2px",
+    // 現在地の線を list の線に重ねる。
+    marginInlineStart: -1,
+    borderInlineStartWidth: 2,
     borderInlineStartStyle: "solid",
     borderInlineStartColor: "transparent",
-    color: colors.textSecondary,
+    lineHeight: typography.lineHeightNormal,
+    color: colors.textMuted,
     textDecoration: { default: "none", ":hover": "underline" },
   },
   linkH2: {
@@ -53,19 +64,17 @@ const styles = stylex.create({
   linkH3: {
     fontSize: typography.fontSizeXs,
     fontWeight: typography.weightRegular,
-    paddingInlineStart: space.s4,
+    paddingInlineStart: "1.25rem",
   },
+  // 現在地は色だけで示す。font-weight を変えると字幅が変わり、切り替わりのたびに
+  // 折り返し位置が動いてしまう。
   linkActive: {
-    // デザイン同様、現在地はテキストを primary に保ち、accent は左ボーダーのみに使う。
     color: colors.textPrimary,
-    backgroundColor: colors.selectedBg,
     borderInlineStartColor: colors.accent,
-    borderTopRightRadius: "4px",
-    borderBottomRightRadius: "4px",
   },
 });
 
-export function Toc({ entries }: TocProps) {
+export function Toc({ entries, variant = "side" }: TocProps) {
   const activeIds = useTocActive(entries.map((entry) => entry.id));
   const navRef = useRef<HTMLElement>(null);
 
@@ -93,7 +102,7 @@ export function Toc({ entries }: TocProps) {
     const link = nav.querySelector<HTMLAnchorElement>(`[data-toc-id="${CSS.escape(topActiveId)}"]`);
     if (!link) return;
     // document ではなく nav だけをスクロールする。scrollIntoView はすべての祖先
-    // スクロールコンテナをたどるため、sticky な nav が一時的に画面外へ逸れている
+    // スクロールコンテナをたどるため、sticky な列が一時的に画面外へ逸れている
     // とき nav を引き戻そうとして <html> を巻き戻してしまう — 読者にはページが
     // 先頭へ引っ張られたように見える。
     const linkRect = link.getBoundingClientRect();
@@ -143,14 +152,19 @@ export function Toc({ entries }: TocProps) {
     };
   }, []);
 
-  if (entries.length < 2) return null;
+  if (!hasToc(entries)) return null;
 
   return (
     <nav ref={handleNavRef} {...stylex.props(styles.nav)} aria-label="目次">
+      {variant === "side" ? (
+        <p {...stylex.props(styles.heading)} aria-hidden="true">
+          目次
+        </p>
+      ) : null}
       <ul {...stylex.props(styles.list)}>
         {entries.map((entry) => {
           const isActive = activeIds.has(entry.id);
-          const depthStyle = entry.depth === 3 ? styles.linkH3 : styles.linkH2;
+          const isH3 = entry.depth === 3;
           return (
             <li key={entry.id}>
               <a
@@ -158,7 +172,11 @@ export function Toc({ entries }: TocProps) {
                 data-toc-id={entry.id}
                 title={entry.text}
                 aria-current={isActive ? "location" : undefined}
-                {...stylex.props(styles.link, depthStyle, isActive && styles.linkActive)}
+                {...stylex.props(
+                  styles.link,
+                  isH3 ? styles.linkH3 : styles.linkH2,
+                  isActive && styles.linkActive,
+                )}
               >
                 {entry.text}
               </a>

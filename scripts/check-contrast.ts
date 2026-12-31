@@ -75,15 +75,10 @@ const lightTokens: Token[] = [
   { name: "navBg", hex: "#091581" },
   { name: "navIconActive", hex: "#FFFFFF" },
   { name: "calloutNoteBg", hex: "#eef4fb" },
-  { name: "calloutNoteBorder", hex: "#5b8bc7" },
   { name: "calloutQuoteBg", hex: "#f5f1e8" },
-  { name: "calloutQuoteBorder", hex: "#8e7a3f" },
   { name: "calloutTipBg", hex: "#eef7ee" },
-  { name: "calloutTipBorder", hex: "#449448" },
   { name: "calloutInfoBg", hex: "#eaf3f5" },
-  { name: "calloutInfoBorder", hex: "#3a838f" },
   { name: "calloutWarningBg", hex: "#fcf3e6" },
-  { name: "calloutWarningBorder", hex: "#a87427" },
 ];
 
 const darkTokens: Token[] = [
@@ -105,16 +100,11 @@ const darkTokens: Token[] = [
   { name: "sidenoteMarker", hex: "#FF8A8A" },
   { name: "navBg", hex: "#091581" },
   { name: "navIconActive", hex: "#FFFFFF" },
-  { name: "calloutNoteBg", hex: "#1a2535" },
-  { name: "calloutNoteBorder", hex: "#5b8bc7" },
-  { name: "calloutQuoteBg", hex: "#26221a" },
-  { name: "calloutQuoteBorder", hex: "#8e7a3f" },
-  { name: "calloutTipBg", hex: "#1a2a1d" },
-  { name: "calloutTipBorder", hex: "#449448" },
-  { name: "calloutInfoBg", hex: "#16282d" },
-  { name: "calloutInfoBorder", hex: "#3a838f" },
-  { name: "calloutWarningBg", hex: "#332618" },
-  { name: "calloutWarningBorder", hex: "#a87427" },
+  { name: "calloutNoteBg", hex: "#22344f" },
+  { name: "calloutQuoteBg", hex: "#3a3426" },
+  { name: "calloutTipBg", hex: "#233c2a" },
+  { name: "calloutInfoBg", hex: "#1d3b43" },
+  { name: "calloutWarningBg", hex: "#463420" },
 ];
 
 const pairsFor = (t: Token[]): Pair[] => [
@@ -142,18 +132,12 @@ const pairsFor = (t: Token[]): Pair[] => [
   { label: "linkHover / bgBase", fg: find(t, "linkHover"), bg: find(t, "bgBase"), minAA: 4.5 },
   { label: "accent / bgBase", fg: find(t, "accent"), bg: find(t, "bgBase"), minAA: 4.5 },
   { label: "focusRing / bgBase (UI)", fg: find(t, "focusRing"), bg: find(t, "bgBase"), minAA: 3 },
-  // Tree / TOC の現在地: テキストは primary、accent は左ボーダー (UI) として selectedBg 上に乗る。
+  // Tree の現在地: テキストは primary で selectedBg の上に乗る。
   {
     label: "textPrimary / selectedBg",
     fg: find(t, "textPrimary"),
     bg: find(t, "selectedBg"),
     minAA: 4.5,
-  },
-  {
-    label: "accent / selectedBg (UI border)",
-    fg: find(t, "accent"),
-    bg: find(t, "selectedBg"),
-    minAA: 3,
   },
   // 脚注 (sidenote) マーカーはテキスト扱い。
   {
@@ -189,22 +173,10 @@ const pairsFor = (t: Token[]): Pair[] => [
     minAA: 4.5,
   },
   {
-    label: "calloutNoteBorder / bgBase (UI)",
-    fg: find(t, "calloutNoteBorder"),
-    bg: find(t, "bgBase"),
-    minAA: 3,
-  },
-  {
     label: "textPrimary / calloutQuoteBg",
     fg: find(t, "textPrimary"),
     bg: find(t, "calloutQuoteBg"),
     minAA: 4.5,
-  },
-  {
-    label: "calloutQuoteBorder / bgBase (UI)",
-    fg: find(t, "calloutQuoteBorder"),
-    bg: find(t, "bgBase"),
-    minAA: 3,
   },
   {
     label: "textPrimary / calloutTipBg",
@@ -213,34 +185,16 @@ const pairsFor = (t: Token[]): Pair[] => [
     minAA: 4.5,
   },
   {
-    label: "calloutTipBorder / bgBase (UI)",
-    fg: find(t, "calloutTipBorder"),
-    bg: find(t, "bgBase"),
-    minAA: 3,
-  },
-  {
     label: "textPrimary / calloutInfoBg",
     fg: find(t, "textPrimary"),
     bg: find(t, "calloutInfoBg"),
     minAA: 4.5,
   },
   {
-    label: "calloutInfoBorder / bgBase (UI)",
-    fg: find(t, "calloutInfoBorder"),
-    bg: find(t, "bgBase"),
-    minAA: 3,
-  },
-  {
     label: "textPrimary / calloutWarningBg",
     fg: find(t, "textPrimary"),
     bg: find(t, "calloutWarningBg"),
     minAA: 4.5,
-  },
-  {
-    label: "calloutWarningBorder / bgBase (UI)",
-    fg: find(t, "calloutWarningBorder"),
-    bg: find(t, "bgBase"),
-    minAA: 3,
   },
 ];
 

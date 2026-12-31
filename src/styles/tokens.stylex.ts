@@ -34,15 +34,10 @@ export const colors = stylex.defineVars({
   navItemActiveBg: "rgba(255, 255, 255, 0.18)",
   navBorder: "rgba(255, 255, 255, 0.08)",
   calloutNoteBg: "var(--callout-note-bg)",
-  calloutNoteBorder: "var(--callout-note-border)",
   calloutQuoteBg: "var(--callout-quote-bg)",
-  calloutQuoteBorder: "var(--callout-quote-border)",
   calloutTipBg: "var(--callout-tip-bg)",
-  calloutTipBorder: "var(--callout-tip-border)",
   calloutInfoBg: "var(--callout-info-bg)",
-  calloutInfoBorder: "var(--callout-info-border)",
   calloutWarningBg: "var(--callout-warning-bg)",
-  calloutWarningBorder: "var(--callout-warning-border)",
 });
 
 export const space = stylex.defineVars({
