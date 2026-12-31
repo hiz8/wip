@@ -66,15 +66,11 @@ const styles = stylex.create({
     fontWeight: typography.weightRegular,
     paddingInlineStart: "1.25rem",
   },
+  // 現在地は色だけで示す。font-weight を変えると字幅が変わり、切り替わりのたびに
+  // 折り返し位置が動いてしまう。
   linkActive: {
     color: colors.textPrimary,
     borderInlineStartColor: colors.accent,
-  },
-  linkH2Active: {
-    fontWeight: typography.weightSemibold,
-  },
-  linkH3Active: {
-    fontWeight: typography.weightMedium,
   },
 });
 
@@ -180,7 +176,6 @@ export function Toc({ entries, variant = "side" }: TocProps) {
                   styles.link,
                   isH3 ? styles.linkH3 : styles.linkH2,
                   isActive && styles.linkActive,
-                  isActive && (isH3 ? styles.linkH3Active : styles.linkH2Active),
                 )}
               >
                 {entry.text}
