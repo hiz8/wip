@@ -9,7 +9,6 @@
   :root {
     --prose-link: #0d78ad;
     --prose-link-hover: #0b6593;
-    --prose-border: #c2cadd;
     --prose-border-subtle: #dfe4ee;
     --prose-muted: #6b7185;
     --prose-accent: var(--prose-link);
@@ -20,7 +19,6 @@
   [data-theme-resolved="dark"] {
     --prose-link: #2dbfef;
     --prose-link-hover: #5fd0f4;
-    --prose-border: #454d66;
     --prose-border-subtle: #343c52;
     --prose-muted: #9aa0b4;
     --prose-accent: var(--prose-link);

@@ -94,8 +94,8 @@
 │   │   │   ├── AppShell.tsx        # 全体シェル (variant: home/list/detail)
 │   │   │   ├── IconNav.tsx         # 左端アイコンナビ
 │   │   │   ├── TreeSidebar.tsx     # ツリーサイドバー (filter + ContentTree)
-│   │   │   ├── DetailLayout.tsx    # 詳細ページレイアウト (Marginalia 枠予約)
-│   │   │   └── RightSidebar.tsx    # TOC + Backlinks
+│   │   │   ├── DetailLayout.tsx    # 詳細ページレイアウト (Marginalia 枠 + 目次列)
+│   │   │   └── DetailSideColumn.tsx # TOC + Backlinks (本文の右に並ぶ列)
 │   │   ├── content/
 │   │   │   ├── Toc.tsx
 │   │   │   ├── useTocActive.ts          # Phase 6 (IntersectionObserver hook)

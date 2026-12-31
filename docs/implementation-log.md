@@ -1303,6 +1303,28 @@ Books を「自分の読書記録」として位置づけ直し、本文テン�
 - 目次の欠落は「原則載せる」規約に対する未着手リストとして扱うため、strict モードでもエラーにしない
 - 目次ブロックの専用表示 (remark プラグインによる識別・装飾) は見送り。`## 目次` 固定の規約にしたので後から追加できる
 
+## 詳細ページ: 目次列の再配置と左ボーダーの整理 ✅ (2026-12-31)
+
+右端固定だった目次・バックリンクを `DetailLayout` の grid に移し、本文・Marginalia とひとまとまりで中央寄せした。レイアウトの仕様は `docs/ui-spec.md` の「目次・バックリンク列」を参照。
+
+### 公開 API / 主要ファイル
+
+- `src/components/layout/DetailLayout.tsx` — `header` / `side` スロットを追加。`header` を分けるのは `side` の上端を本文の始まりに揃えるため
+- `src/components/layout/DetailSideColumn.tsx` — 旧 `RightSidebar`。目次とバックリンクをまとめて sticky にする
+- `src/components/content/TocDisclosure.tsx` — 1024-1279px 用の折りたたみ目次
+- `src/components/layout/AppShell.tsx` — `rightSidebar` prop と右カラムを廃止
+
+### 設計判断
+
+- `side` を持つページだけ左ガターを 1760px まで遅らせる。`side` のない Blog は従来どおり 1280px で左右に振り分ける。`content.css` は `data-detail-side` を見て同じ条件で切り替える
+- 左の線を目次の現在地専用にするため、callout と通常の引用から左ボーダーを外した。callout の囲みは背景色だけで示すので、dark の `--callout-*-bg` を明るくした
+
+- grid の段は `max-width: 1279.98px` のように上限を明示する。min-width だけだと、ちょうど 1280px で 2 つの段が同時に一致し、列とエリアが食い違っていた (Blog でも左の callout がツリーに重なっていた)
+
+### 引き継ぎメモ
+
+- 1023px 以下では従来どおり目次とバックリンクを表示しない
+
 ## ログ更新ルール
 
 - フェーズ完了時にこのファイルを更新する (達成範囲・公開 API・主要ファイル・設計判断)

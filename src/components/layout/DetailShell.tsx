@@ -2,9 +2,12 @@ import * as stylex from "@stylexjs/stylex";
 import { useMemo, type ReactNode } from "react";
 import { AppShell } from "./AppShell.tsx";
 import { DetailLayout } from "./DetailLayout.tsx";
-import { RightSidebar } from "./RightSidebar.tsx";
+import { DetailSideColumn } from "./DetailSideColumn.tsx";
 import { TreeSidebar } from "./TreeSidebar.tsx";
 import { FootnoteSection } from "@/components/content/FootnoteSection.tsx";
+import { hasToc } from "@/components/content/Toc.tsx";
+import { TocDisclosure } from "@/components/content/TocDisclosure.tsx";
+import { Backlinks } from "@/components/common/Backlinks.tsx";
 import { Breadcrumb } from "@/components/common/Breadcrumb.tsx";
 import type { CrumbRootTo } from "@/components/common/Breadcrumb.tsx";
 import { TagChips } from "@/components/common/TagChips.tsx";
@@ -43,7 +46,23 @@ interface DetailShellProps {
   callouts: readonly CalloutEntry[];
 }
 
+// 同一ファイルのフラットな文字列 const にする理由は AppShell.tsx を参照。
+// 上限が .98 の理由は DetailLayout.tsx を参照。
+const BP_DESKTOP_ONLY = "@media (min-width: 1024px) and (max-width: 1279.98px)";
+
 const styles = stylex.create({
+  // DetailLayout の side 列を置けない 1024-1279px で、目次とバックリンクを本文の前後に出す。
+  sideFallback: {
+    display: { default: "none", [BP_DESKTOP_ONLY]: "block" },
+  },
+  backlinks: {
+    clear: "both",
+    marginTop: space.s6,
+    paddingTop: space.s5,
+    borderBlockStartWidth: 1,
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: colors.borderSubtle,
+  },
   tags: {
     marginTop: space.s2,
     marginBottom: space.s4,
@@ -73,28 +92,35 @@ export function DetailShell({
     () => <TreeSidebar tree={tree} activeSlug={activeSlug} treeKind={treeKind} />,
     [tree, activeSlug, treeKind],
   );
-  const rightSidebar = useMemo(
-    () => <RightSidebar toc={toc} backlinks={backlinks} />,
-    [toc, backlinks],
+  const hasSide = hasToc(toc) || backlinks.length > 0;
+  const side = useMemo(
+    () => (hasSide ? <DetailSideColumn toc={toc} backlinks={backlinks} /> : undefined),
+    [hasSide, toc, backlinks],
   );
-  const contentHtml = useMemo(() => ({ __html: html }), [html]);
-  const hasMarginalia = callouts.length > 0 || footnotes.length > 0;
-
-  return (
-    <AppShell variant="detail" treeSidebar={treeSidebar} rightSidebar={rightSidebar}>
-      <DetailLayout hasMarginalia={hasMarginalia}>
-        <Breadcrumb
-          rootLabel={crumb.label}
-          rootTo={crumb.to}
-          middle={crumb.middle}
-          current={crumb.current}
-        />
+  const { label: rootLabel, to: rootTo, middle, current } = crumb;
+  const pageHeader = useMemo(
+    () => (
+      <>
+        <Breadcrumb rootLabel={rootLabel} rootTo={rootTo} middle={middle} current={current} />
         {header}
         {tags.length > 0 ? (
           <div {...stylex.props(styles.tags)}>
             <TagChips type={treeKind} tags={tags} />
           </div>
         ) : null}
+      </>
+    ),
+    [rootLabel, rootTo, middle, current, header, tags, treeKind],
+  );
+  const contentHtml = useMemo(() => ({ __html: html }), [html]);
+  const hasMarginalia = callouts.length > 0 || footnotes.length > 0;
+
+  return (
+    <AppShell variant="detail" treeSidebar={treeSidebar}>
+      <DetailLayout hasMarginalia={hasMarginalia} header={pageHeader} side={side}>
+        <div {...stylex.props(styles.sideFallback)}>
+          <TocDisclosure entries={toc} />
+        </div>
         <div
           data-content-body
           data-pagefind-body
@@ -102,6 +128,11 @@ export function DetailShell({
           dangerouslySetInnerHTML={contentHtml}
         />
         <FootnoteSection footnotes={footnotes} />
+        {backlinks.length > 0 ? (
+          <div {...stylex.props(styles.sideFallback, styles.backlinks)}>
+            <Backlinks links={backlinks} />
+          </div>
+        ) : null}
       </DetailLayout>
     </AppShell>
   );

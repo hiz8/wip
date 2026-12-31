@@ -5,6 +5,10 @@ import { space, typography } from "@/styles/tokens.stylex.ts";
 interface DetailLayoutProps {
   children: ReactNode;
   hasMarginalia: boolean;
+  /** 本文の上に置くヘッダー。side の上端を本文の始まりに揃えるため children と分ける。 */
+  header?: ReactNode | undefined;
+  /** 本文 (marginalia がある場合は右ガター) の右に並べる目次・バックリンク列。>=1280px で表示する。 */
+  side?: ReactNode | undefined;
 }
 
 // ブレイクポイントを同一ファイル内のフラットな文字列 const にしている理由は
@@ -12,35 +16,68 @@ interface DetailLayoutProps {
 // `enableMediaQueryOrder` をバイパスする)。
 const BP_DESKTOP = "@media (min-width: 1024px)";
 const BP_DESKTOP_WIDE = "@media (min-width: 1280px)";
+// side 列と左右両ガターを、本文 44rem を縮めずに並べられる幅。
+// ナビ 60px + ツリー 16rem + main の余白 4rem + 列の合計 1368px = 1748px から決めた。
+const BP_DESKTOP_FULL = "@media (min-width: 1760px)";
+// 次の段と重ならない範囲版。min-width だけを段々に並べると StyleX が上限を
+// `1279.99px` のように補うが、Chromium は 1/64px 未満の差を無視するため、ちょうど
+// 1280px で両方の段が一致して列とエリアが食い違う。差が十分な .98 を明示する。
+const BP_DESKTOP_ONLY = "@media (min-width: 1024px) and (max-width: 1279.98px)";
+const BP_DESKTOP_WIDE_ONLY = "@media (min-width: 1280px) and (max-width: 1759.98px)";
 
-// 3 段のトラックを中央寄せし、トラック自体より広い viewport でも float の
-// 受け皿となるガターが main 列と揃ったままになるようにする。
+// 全トラックをひとまとまりで中央寄せし、広い viewport でも本文・marginalia・
+// side 列の間隔を一定に保つ。
 const styles = stylex.create({
   wrapper: {
     display: "grid",
     justifyContent: "center",
-    gap: space.s5,
+    columnGap: space.s5,
   },
-  // marginalia がないページ向けの 1 列レイアウト: 中央寄せした読み用の列だけ。
-  // ガターセルを確保しないため、狭い viewport は幅を保ち、広い viewport は
-  // 使われない余白を畳む。
+  // marginalia がないページ: ガターを確保せず、本文だけ (side があれば本文のすぐ右に side)。
   wrapperSingle: {
     gridTemplateColumns: "minmax(0, 44rem)",
-    gridTemplateAreas: '"main"',
+    gridTemplateAreas: '"header" "main"',
   },
-  // marginalia がある場合: 固定 44rem の main 列の脇に 12rem のガターを確保し、
+  wrapperSingleWithSide: {
+    columnGap: space.s7,
+    gridTemplateColumns: {
+      default: "minmax(0, 44rem)",
+      [BP_DESKTOP_WIDE]: "minmax(0, 44rem) 13rem",
+    },
+    gridTemplateAreas: {
+      default: '"header" "main"',
+      [BP_DESKTOP_WIDE]: '"header ." "main side"',
+    },
+  },
+  // marginalia がある場合: 44rem の main 列の脇に 12rem のガターを確保し、
   // 負マージンの float が予測通りに着地するようにする。>=1024px で右ガター、
   // >=1280px で左右両方のガター。
   wrapperWithMarginalia: {
     gridTemplateColumns: {
       default: "minmax(0, 44rem)",
-      [BP_DESKTOP]: "minmax(0, 44rem) 12rem",
+      [BP_DESKTOP_ONLY]: "minmax(0, 44rem) 12rem",
       [BP_DESKTOP_WIDE]: "12rem minmax(0, 44rem) 12rem",
     },
     gridTemplateAreas: {
-      default: '"main"',
-      [BP_DESKTOP]: '"main right-margin"',
-      [BP_DESKTOP_WIDE]: '"left-margin main right-margin"',
+      default: '"header" "main"',
+      [BP_DESKTOP_ONLY]: '"header ." "main right-margin"',
+      [BP_DESKTOP_WIDE]: '". header ." "left-margin main right-margin"',
+    },
+  },
+  // side 列もある場合は、本文幅を優先して左ガターを >=1760px まで遅らせる。
+  // content.css の左 float も `data-detail-side` を見て同じ幅で切り替わる。
+  wrapperWithMarginaliaAndSide: {
+    gridTemplateColumns: {
+      default: "minmax(0, 44rem)",
+      [BP_DESKTOP_ONLY]: "minmax(0, 44rem) 12rem",
+      [BP_DESKTOP_WIDE_ONLY]: "minmax(0, 44rem) 12rem 13rem",
+      [BP_DESKTOP_FULL]: "12rem minmax(0, 44rem) 12rem 13rem",
+    },
+    gridTemplateAreas: {
+      default: '"header" "main"',
+      [BP_DESKTOP_ONLY]: '"header ." "main right-margin"',
+      [BP_DESKTOP_WIDE_ONLY]: '"header . ." "main right-margin side"',
+      [BP_DESKTOP_FULL]: '". header . ." "left-margin main right-margin side"',
     },
   },
   // 確保用のガターセル。marginalia コンテンツはここには mount されない:
@@ -54,6 +91,9 @@ const styles = stylex.create({
     gridColumnEnd: "left-margin",
     display: { default: "none", [BP_DESKTOP_WIDE]: "block" },
   },
+  leftMarginWithSide: {
+    display: { default: "none", [BP_DESKTOP_FULL]: "block" },
+  },
   rightMargin: {
     gridRowStart: "right-margin",
     gridRowEnd: "right-margin",
@@ -61,28 +101,56 @@ const styles = stylex.create({
     gridColumnEnd: "right-margin",
     display: { default: "none", [BP_DESKTOP]: "block" },
   },
+  column: {
+    minWidth: 0,
+    fontSize: typography.fontSizeMd,
+    lineHeight: typography.lineHeightRelaxed,
+  },
+  header: {
+    gridRowStart: "header",
+    gridRowEnd: "header",
+    gridColumnStart: "header",
+    gridColumnEnd: "header",
+  },
   main: {
     gridRowStart: "main",
     gridRowEnd: "main",
     gridColumnStart: "main",
     gridColumnEnd: "main",
+  },
+  side: {
+    gridRowStart: "side",
+    gridRowEnd: "side",
+    gridColumnStart: "side",
+    gridColumnEnd: "side",
     minWidth: 0,
-    fontSize: typography.fontSizeMd,
-    lineHeight: typography.lineHeightRelaxed,
+    display: { default: "none", [BP_DESKTOP_WIDE]: "block" },
   },
 });
 
-export function DetailLayout({ children, hasMarginalia }: DetailLayoutProps) {
+export function DetailLayout({ children, hasMarginalia, header, side }: DetailLayoutProps) {
+  const hasSide = side !== undefined;
+  const single = hasSide ? styles.wrapperSingleWithSide : styles.wrapperSingle;
+  const withMarginalia = hasSide
+    ? styles.wrapperWithMarginaliaAndSide
+    : styles.wrapperWithMarginalia;
   return (
     <div
-      {...stylex.props(
-        styles.wrapper,
-        hasMarginalia ? styles.wrapperWithMarginalia : styles.wrapperSingle,
-      )}
+      {...stylex.props(styles.wrapper, hasMarginalia ? withMarginalia : single)}
+      data-detail-side={hasSide ? "" : undefined}
     >
-      {hasMarginalia ? <div {...stylex.props(styles.leftMargin)} aria-hidden="true" /> : null}
-      <div {...stylex.props(styles.main)}>{children}</div>
+      {header === undefined ? null : (
+        <div {...stylex.props(styles.column, styles.header)}>{header}</div>
+      )}
+      {hasMarginalia ? (
+        <div
+          {...stylex.props(styles.leftMargin, hasSide && styles.leftMarginWithSide)}
+          aria-hidden="true"
+        />
+      ) : null}
+      <div {...stylex.props(styles.column, styles.main)}>{children}</div>
       {hasMarginalia ? <div {...stylex.props(styles.rightMargin)} aria-hidden="true" /> : null}
+      {hasSide ? <aside {...stylex.props(styles.side)}>{side}</aside> : null}
     </div>
   );
 }
