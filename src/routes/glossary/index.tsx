@@ -97,13 +97,7 @@ function GlossaryIndex() {
   return (
     <AppShell variant="list" treeSidebar={treeSidebar}>
       <div {...stylex.props(styles.wrap)}>
-        <IndexPageHeader
-          crumbRoot="Glossary"
-          crumbCurrent="索引"
-          title="Glossary"
-          sub="デザインや Web 開発時に参照する用語の簡易的なメモ。"
-          tagsTo="/glossary/tags"
-        />
+        <IndexPageHeader title="Glossary" tagsTo="/glossary/tags" />
 
         {sections.length === 0 ? (
           <p {...stylex.props(styles.empty)}>No published terms yet.</p>
@@ -141,7 +135,6 @@ function GlossaryIndex() {
                       <GlossaryListRow
                         slug={item.slug}
                         term={item.term}
-                        furigana={item.furigana}
                         summary={item.summary}
                         showDivider={index > 0}
                       />

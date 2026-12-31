@@ -1,35 +1,27 @@
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@tanstack/react-router";
 import { colors, space, typography } from "@/styles/tokens.stylex.ts";
-import { Breadcrumb } from "./Breadcrumb.tsx";
+import { TreeDrawerTrigger } from "@/components/layout/TreeDrawerTrigger.tsx";
 
 interface IndexPageHeaderProps {
-  /** パンくずの先頭 (コンテンツタイプ名)。 */
-  crumbRoot: string;
-  /** パンくずの現在地 (例: 「最近の更新」「索引」)。 */
-  crumbCurrent: string;
   title: string;
-  sub: string;
-  /** 指定するとタグ一覧への "Browse tags →" リンクを説明文の下に表示する。 */
+  /** 指定するとタグ一覧へのリンクを見出しの下に表示する。 */
   tagsTo?: "/notes/tags" | "/glossary/tags" | "/books/tags";
 }
 
 const styles = stylex.create({
+  titleRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: space.s2,
+    marginBottom: space.s3,
+  },
   heading: {
     fontFamily: typography.fontBrand,
     fontSize: typography.fontSize3xl,
     fontWeight: typography.weightMedium,
     lineHeight: typography.lineHeightTight,
     letterSpacing: "-0.01em",
-    marginBottom: space.s3,
-  },
-  sub: {
-    fontFamily: typography.fontBrand,
-    fontStyle: "italic",
-    fontSize: typography.fontSizeSm,
-    color: colors.textMuted,
-    lineHeight: typography.lineHeightNormal,
-    marginBottom: space.s4,
   },
   tagsLink: {
     display: "inline-block",
@@ -40,22 +32,17 @@ const styles = stylex.create({
   },
 });
 
-// 一覧ページ共通のヘッダ (パンくず + 大見出し + イタリックの説明文 + タグ一覧リンク)。
-export function IndexPageHeader({
-  crumbRoot,
-  crumbCurrent,
-  title,
-  sub,
-  tagsTo,
-}: IndexPageHeaderProps) {
+// 一覧ページ共通のヘッダ (大見出し + タグ一覧リンク)。狭い画面ではツリーを開くボタンを見出しの左に置く。
+export function IndexPageHeader({ title, tagsTo }: IndexPageHeaderProps) {
   return (
     <>
-      <Breadcrumb rootLabel={crumbRoot} current={crumbCurrent} />
-      <h1 {...stylex.props(styles.heading)}>{title}</h1>
-      <p {...stylex.props(styles.sub)}>{sub}</p>
+      <div {...stylex.props(styles.titleRow)}>
+        <TreeDrawerTrigger />
+        <h1 {...stylex.props(styles.heading)}>{title}</h1>
+      </div>
       {tagsTo !== undefined && (
         <Link to={tagsTo} {...stylex.props(styles.tagsLink)}>
-          Browse tags →
+          Tags
         </Link>
       )}
     </>

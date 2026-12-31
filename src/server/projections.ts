@@ -26,7 +26,6 @@ export interface NoteListItem extends NoteIndexItem {
 export interface GlossaryIndexItem {
   slug: string;
   term: string;
-  furigana: string | null;
   summary: string | null;
 }
 
@@ -86,7 +85,6 @@ export async function projectGlossaryIndex(): Promise<GlossaryGroupSectionDto[]>
     items: g.items.map((term) => ({
       slug: term.slug,
       term: term.title,
-      furigana: term.frontmatter.furigana ?? null,
       summary: term.frontmatter.summary ?? null,
       tags: term.frontmatter.tags ?? [],
     })),

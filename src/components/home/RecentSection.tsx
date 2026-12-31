@@ -22,7 +22,7 @@ const styles = stylex.create({
   grid: {
     gridTemplateColumns: {
       default: "5rem minmax(0, 1fr) auto",
-      [BP_ROW_WIDE]: "6rem minmax(0, 1fr) auto auto",
+      [BP_ROW_WIDE]: "6rem minmax(0, 1fr) auto",
     },
     gap: space.s4,
   },
@@ -32,19 +32,16 @@ const styles = stylex.create({
     letterSpacing: "0.02em",
     color: colors.accent,
   },
-  hintWide: {
-    display: { default: "none", [BP_ROW_WIDE]: "inline" },
-  },
 });
 
 // ContentLink へ style として渡すため配列 const に固定する (prop identity 安定化)。
-// defaultMarker は行リンクを title/openHint の when.ancestor(":hover") の観測対象にする。
+// defaultMarker は行リンクを title の when.ancestor(":hover") の観測対象にする。
 // 先頭行のみ罫線なし (reference の :first-child 相当を JS 分岐で表現)。
 const ROW_STYLE = [listRow.row, styles.grid, stylex.defaultMarker()];
 const ROW_STYLE_WITH_DIVIDER = [listRow.row, styles.grid, listRow.divider, stylex.defaultMarker()];
 
 // 最近更新されたコンテンツ (Notes/Glossary/Books 横断、updated 降順)。
-// 各行はカテゴリ / タイトル / 開く → (hover 時のみ) / 日付のグリッドで、行全体がリンク。
+// 各行はカテゴリ / タイトル / 日付のグリッドで、行全体がリンク。
 export function RecentSection({ items }: RecentSectionProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style:none で失われる list ロールを VoiceOver 向けに明示
@@ -59,12 +56,6 @@ export function RecentSection({ items }: RecentSectionProps) {
           >
             <span {...stylex.props(styles.category)}>{CONTENT_TYPE_LABELS[item.type]}</span>
             <span {...stylex.props(listRow.title, listRow.titleHoverLink)}>{item.title}</span>
-            <span
-              {...stylex.props(listRow.openHint, listRow.openHintLink, styles.hintWide)}
-              aria-hidden="true"
-            >
-              開く →
-            </span>
             <time dateTime={item.updated} {...stylex.props(listRow.date)}>
               {item.updated.slice(0, 10)}
             </time>

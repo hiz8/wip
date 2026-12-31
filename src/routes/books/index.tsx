@@ -49,13 +49,7 @@ function BooksIndex() {
   return (
     <AppShell variant="list" treeSidebar={treeSidebar}>
       <div {...stylex.props(styles.wrap)}>
-        <IndexPageHeader
-          crumbRoot="Books"
-          crumbCurrent="一覧"
-          title="Books"
-          sub="読書ノート。"
-          tagsTo="/books/tags"
-        />
+        <IndexPageHeader title="Books" tagsTo="/books/tags" />
 
         {books.length === 0 ? (
           <p {...stylex.props(styles.empty)}>No published books yet.</p>

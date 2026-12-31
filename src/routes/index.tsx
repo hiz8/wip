@@ -4,9 +4,7 @@ import { AppShell } from "@/components/layout/AppShell.tsx";
 import { ContentTypeEntries } from "@/components/home/ContentTypeEntries.tsx";
 import { FeaturedSection } from "@/components/home/FeaturedSection.tsx";
 import { HomeBanner } from "@/components/home/HomeBanner.tsx";
-import { HomeCredit } from "@/components/home/HomeCredit.tsx";
 import { HomeSection } from "@/components/home/HomeSection.tsx";
-import { MarkdownProse } from "@/components/home/MarkdownProse.tsx";
 import { RecentSection } from "@/components/home/RecentSection.tsx";
 import { SocialLinks } from "@/components/home/SocialLinks.tsx";
 import { space } from "@/styles/tokens.stylex.ts";
@@ -70,22 +68,14 @@ function HomePage() {
 
         <div {...stylex.props(styles.content)}>
           <div {...stylex.props(styles.sections)}>
-            {data.introHtml !== null && <MarkdownProse html={data.introHtml} />}
-
-            {data.aboutHtml !== null && (
-              <HomeSection title="このサイトについて">
-                <MarkdownProse html={data.aboutHtml} />
-              </HomeSection>
-            )}
-
             {data.recent.length > 0 && (
-              <HomeSection title="最近の更新">
+              <HomeSection title="Recent">
                 <RecentSection items={data.recent} />
               </HomeSection>
             )}
 
-            <HomeSection title="カテゴリ">
-              <ContentTypeEntries counts={data.counts} />
+            <HomeSection title="Categories">
+              <ContentTypeEntries />
             </HomeSection>
 
             {data.featured.length > 0 && (
@@ -95,13 +85,11 @@ function HomePage() {
             )}
 
             {data.socialLinks.length > 0 && (
-              <HomeSection title="リンク">
+              <HomeSection title="Links">
                 <SocialLinks links={data.socialLinks} />
               </HomeSection>
             )}
           </div>
-
-          <HomeCredit authorName={data.authorName} />
         </div>
       </div>
     </AppShell>

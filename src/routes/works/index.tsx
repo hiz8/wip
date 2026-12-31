@@ -22,15 +22,6 @@ const styles = stylex.create({
     fontWeight: typography.weightMedium,
     lineHeight: typography.lineHeightTight,
     letterSpacing: "-0.01em",
-    marginBottom: space.s3,
-  },
-  sub: {
-    fontFamily: typography.fontBrand,
-    fontStyle: "italic",
-    fontSize: typography.fontSizeMd,
-    color: colors.textMuted,
-    lineHeight: typography.lineHeightNormal,
-    maxWidth: "32em",
     marginBottom: space.s6,
   },
   section: {
@@ -74,10 +65,8 @@ function WorksPage() {
           <Icon type="works" size={30} />
           Works
         </h1>
-        <p {...stylex.props(styles.sub)}>{PAGE_DESCRIPTION}</p>
 
-        <section {...stylex.props(styles.section)}>
-          <h2 {...stylex.props(styles.sectionHeading)}>Works</h2>
+        <section aria-label="Works" {...stylex.props(styles.section)}>
           {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style:none で失われる list ロールを VoiceOver 向けに明示 */}
           <ul {...stylex.props(styles.list)} role="list">
             {WORKS.map((work) => (
@@ -89,7 +78,7 @@ function WorksPage() {
         </section>
 
         <section {...stylex.props(styles.section)}>
-          <h2 {...stylex.props(styles.sectionHeading)}>Legacy / Archived</h2>
+          <h2 {...stylex.props(styles.sectionHeading)}>Archive</h2>
           {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style:none で失われる list ロールを VoiceOver 向けに明示 */}
           <ul {...stylex.props(styles.list)} role="list">
             {ARCHIVED.map((work) => (
