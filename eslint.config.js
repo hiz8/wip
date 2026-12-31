@@ -23,6 +23,14 @@ export default [
     },
   },
   {
-    ignores: ["**/node_modules/**", ".output/**", ".vinxi/**", "dist/**", "src/routeTree.gen.ts"],
+    ignores: [
+      "**/node_modules/**",
+      ".claude/**",
+      ".output/**",
+      ".vinxi/**",
+      "dist/**",
+      "storybook-static/**",
+      "src/routeTree.gen.ts",
+    ],
   },
 ];
