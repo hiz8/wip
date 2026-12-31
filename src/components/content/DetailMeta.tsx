@@ -25,7 +25,7 @@ const styles = stylex.create({
     display: "grid",
     gridTemplateColumns: "auto minmax(0, 1fr)",
     columnGap: space.s3,
-    rowGap: space.s1,
+    rowGap: space.s2,
     margin: 0,
     fontSize: typography.fontSizeXs,
     lineHeight: typography.lineHeightNormal,
