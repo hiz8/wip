@@ -204,6 +204,7 @@ font-family の実値は `src/styles/font-vars.css` の `--font-{sans|mono|serif
 
 1. **バナー**
    - サイト名 (ページの `h1`) と肩書き。広い画面では左の列、狭い画面では上部の帯として表示
+   - 空を飛行機雲が 45 秒おきに横切り、古い側から薄れて消える。向きの異なる 2 本を交互に出す。停止ボタンを置き、`prefers-reduced-motion: reduce` では飛行機雲もボタンも表示しない
 2. **Recent** (最近更新されたコンテンツ)
    - Notes / Glossary / Books / Blog 横断、`status: published` のもののみ
    - `updated` 降順、上位 5 件

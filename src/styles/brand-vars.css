@@ -41,6 +41,7 @@
     --banner-tagline: rgba(28, 39, 76, 0.78);
     --banner-foot: rgba(28, 39, 76, 0.6);
     --banner-foot-rule: rgba(28, 39, 76, 0.15);
+    --banner-contrail-opacity: 0.9;
   }
 
   /* バナー — 夜 (dark)。星のレイヤーをミッドナイトのグラデーションの上に重ねる
@@ -72,5 +73,7 @@
     --banner-tagline: rgba(223, 230, 255, 0.8);
     --banner-foot: rgba(212, 221, 255, 0.62);
     --banner-foot-rule: rgba(255, 255, 255, 0.16);
+    /* 月明かりに照らされた程度に抑え、背後を通っても文字のコントラストを保つ。 */
+    --banner-contrail-opacity: 0.35;
   }
 }

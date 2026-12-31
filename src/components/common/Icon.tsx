@@ -23,7 +23,9 @@ export type IconType =
   | "menuDotsBold"
   | "menuDotsVertical"
   | "menuDotsVerticalBold"
-  | "panelLeft";
+  | "panelLeft"
+  | "pause"
+  | "play";
 
 // SVG は参考リポジトリ hiz8/hiz.blue-ui の icon/assets/encodedSvgs.ts と Solar by 480 Design
 // (CC BY 4.0、data URI 内にライセンスコメントを保持) から流用。
@@ -86,6 +88,11 @@ const MENU_DOTS_VERTICAL_BOLD_MASK =
 // (既存の Solar 素材と stroke-width 1.5 / currentColor を揃える)。
 const PANEL_LEFT_MASK =
   "url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik05IDR2MTYiLz48L2c+PC9zdmc+)";
+// 停止・再開は流用元に対応する素材がないため自作。
+const PAUSE_MASK =
+  "url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSJjdXJyZW50Q29sb3IiIGQ9Ik03IDRoMmExIDEgMCAwIDEgMSAxdjE0YTEgMSAwIDAgMS0xIDFIN2ExIDEgMCAwIDEtMS0xVjVhMSAxIDAgMCAxIDEtMVptOCAwaDJhMSAxIDAgMCAxIDEgMXYxNGExIDEgMCAwIDEtMSAxaC0yYTEgMSAwIDAgMS0xLTFWNWExIDEgMCAwIDEgMS0xWiIvPjwvc3ZnPg==)";
+const PLAY_MASK =
+  "url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSJjdXJyZW50Q29sb3IiIGQ9Ik03IDUuMnYxMy42YTEgMSAwIDAgMCAxLjUzLjg1bDEwLjktNi44YTEgMSAwIDAgMCAwLTEuN0w4LjUzIDQuMzVBMSAxIDAgMCAwIDcgNS4yWiIvPjwvc3ZnPg==)";
 
 const styles = stylex.create({
   // span 自身ではなく ::before に mask を当てる。span に直接当てると子要素ごとマスクされるため、
@@ -132,6 +139,8 @@ const styles = stylex.create({
   typeMenuDotsVertical: { "::before": { maskImage: MENU_DOTS_VERTICAL_MASK } },
   typeMenuDotsVerticalBold: { "::before": { maskImage: MENU_DOTS_VERTICAL_BOLD_MASK } },
   typePanelLeft: { "::before": { maskImage: PANEL_LEFT_MASK } },
+  typePause: { "::before": { maskImage: PAUSE_MASK } },
+  typePlay: { "::before": { maskImage: PLAY_MASK } },
 });
 
 // vanilla-extract の styleVariants 代替。type から style を引くマップ (ContentTypeIcon の PATHS と同手法)。
@@ -159,6 +168,8 @@ const TYPE_STYLES = {
   menuDotsVertical: styles.typeMenuDotsVertical,
   menuDotsVerticalBold: styles.typeMenuDotsVerticalBold,
   panelLeft: styles.typePanelLeft,
+  pause: styles.typePause,
+  play: styles.typePlay,
 } satisfies Record<IconType, unknown>;
 
 interface IconProps {
