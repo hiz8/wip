@@ -31,10 +31,7 @@ export const Route = createFileRoute("/glossary/$slug")({
 function GlossaryDetail() {
   const term = Route.useLoaderData();
   const tree = useLoaderData({ from: "/glossary" });
-  const header = useMemo(
-    () => <GlossaryHeader term={term.term} furigana={term.furigana} aliases={term.aliases} />,
-    [term.term, term.furigana, term.aliases],
-  );
+  const header = useMemo(() => <GlossaryHeader term={term.term} />, [term.term]);
   const crumb = useMemo<DetailCrumb>(
     () => ({
       to: "/glossary",
@@ -43,6 +40,10 @@ function GlossaryDetail() {
       current: term.term,
     }),
     [term.furigana, term.term],
+  );
+  const meta = useMemo(
+    () => ({ aliases: term.aliases, tags: term.tags }),
+    [term.aliases, term.tags],
   );
 
   return (
@@ -53,7 +54,7 @@ function GlossaryDetail() {
       toc={term.toc}
       backlinks={term.incomingLinks}
       crumb={crumb}
-      tags={term.tags}
+      meta={meta}
       html={term.html}
       header={header}
       footnotes={term.footnotes}

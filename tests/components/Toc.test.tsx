@@ -77,6 +77,15 @@ function appendSections(entries: readonly TocEntry[]): Map<string, HTMLElement> 
   return byId;
 }
 
+const LONG_ENTRIES: readonly TocEntry[] = [
+  { depth: 2, text: "A", id: "a" },
+  { depth: 2, text: "A2", id: "a2" },
+  { depth: 2, text: "B", id: "b" },
+  { depth: 3, text: "B1", id: "b1" },
+  { depth: 3, text: "B2", id: "b2" },
+  { depth: 2, text: "C", id: "c" },
+];
+
 const NO_ENTRIES: readonly TocEntry[] = [];
 // ENTRIES と id を共有しつつ一覧としては異なる目次。古い active が残っていれば検出できる。
 const SAME_ID_ENTRIES = ENTRIES.filter((entry) => entry.depth === 2);
@@ -194,67 +203,73 @@ describe("Toc", () => {
     expect(activeLinks().size).toBe(0);
   });
 
-  // rehypeSectionize は h3 の section を親の h2 section の内側にネストするため、
-  // h2 はその子要素の範囲全体にわたって active のままになる。topActiveId は
-  // 代わりに最初の active な h3 を選び、active な h3 がないときは最上位の active な
-  // h2 にフォールバックする。次の 2 ケースは、sync-scroll の effect がどのリンクを
-  // 対象にするかを観察して両方の分岐を固定する。
-  it("scrolls the nav to the first active h3 even when the parent h2 is also active", () => {
-    const byId = appendSections(ENTRIES);
-    const { container } = render(<Toc entries={ENTRIES} />);
+  function renderScrollable(entries: readonly TocEntry[]) {
+    const byId = appendSections(entries);
+    const { container } = render(<Toc entries={entries} />);
     const nav = container.querySelector("nav")!;
-    const firstLink = nav.querySelector<HTMLAnchorElement>('[data-toc-id="first"]')!;
-    const nestedLink = nav.querySelector<HTMLAnchorElement>('[data-toc-id="nested"]')!;
-    // h2 リンクは nav の viewport 内にある (選ばれていれば delta 0)。h3 リンクは
-    // nav の下にあるため、それを選ぶと正の delta が生じる。
-    const restoreNav = stubRect(nav, { top: 0, bottom: 100 });
-    const restoreFirst = stubRect(firstLink, { top: 10, bottom: 30 });
-    const restoreNested = stubRect(nestedLink, { top: 200, bottom: 220 });
+    const scrollTo = vi.fn<() => void>();
     const scrollBy = vi.fn<() => void>();
+    nav.scrollTo = scrollTo as unknown as Element["scrollTo"];
     nav.scrollBy = scrollBy as unknown as Element["scrollBy"];
+    Object.defineProperty(nav, "scrollHeight", { value: 500 });
+    stubRect(nav, { top: 0, bottom: 100 });
+    // どの項目を対象にしたかを delta で区別できるよう、位置を index ごとにずらす。
+    entries.forEach((entry, i) => {
+      const link = nav.querySelector(`[data-toc-id="${entry.id}"]`)!;
+      stubRect(link, { top: 100 + i * 50, bottom: 150 + i * 50 });
+    });
+    const setVisible = (ids: readonly string[], isIntersecting = true) => {
+      act(() => {
+        instances[0]!.fire(
+          ids.map((id) => ({
+            target: byId.get(id)!,
+            isIntersecting,
+            boundingClientRect: { top: 0 },
+          })),
+        );
+      });
+    };
+    return { scrollTo, scrollBy, setVisible };
+  }
 
-    const observer = instances[0]!;
-    act(() => {
-      observer.fire([
-        { target: byId.get("first")!, isIntersecting: true, boundingClientRect: { top: 0 } },
-        { target: byId.get("nested")!, isIntersecting: true, boundingClientRect: { top: 100 } },
-      ]);
+  describe("目次自身のスクロール追従", () => {
+    it("親の h2 も active なとき、配下の最初の active な h3 に合わせる", () => {
+      const { scrollBy, setVisible } = renderScrollable(LONG_ENTRIES);
+      setVisible(["b", "b2"]);
+      expect(scrollBy.mock.calls).toEqual([[{ top: 250 }]]);
     });
 
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: 120 });
-    restoreNav();
-    restoreFirst();
-    restoreNested();
-  });
-
-  it("falls back to the topmost active h2 when no h3 is active", () => {
-    const byId = appendSections(ENTRIES);
-    const { container } = render(<Toc entries={ENTRIES} />);
-    const nav = container.querySelector("nav")!;
-    const firstLink = nav.querySelector<HTMLAnchorElement>('[data-toc-id="first"]')!;
-    const secondLink = nav.querySelector<HTMLAnchorElement>('[data-toc-id="second"]')!;
-    // assertion が区別できるよう delta を別々にする: "first" → 50、
-    // "second" → 150。テストは "first" を期待する。
-    const restoreNav = stubRect(nav, { top: 0, bottom: 100 });
-    const restoreFirst = stubRect(firstLink, { top: 100, bottom: 150 });
-    const restoreSecond = stubRect(secondLink, { top: 200, bottom: 250 });
-    const scrollBy = vi.fn<() => void>();
-    nav.scrollBy = scrollBy as unknown as Element["scrollBy"];
-
-    const observer = instances[0]!;
-    act(() => {
-      observer.fire([
-        { target: byId.get("first")!, isIntersecting: true, boundingClientRect: { top: 0 } },
-        { target: byId.get("second")!, isIntersecting: true, boundingClientRect: { top: 100 } },
-      ]);
+    it("後続の h2 の h3 より、先に active な h2 を優先する", () => {
+      const { scrollBy, setVisible } = renderScrollable(LONG_ENTRIES);
+      setVisible(["a2", "b", "b1"]);
+      expect(scrollBy.mock.calls).toEqual([[{ top: 100 }]]);
     });
 
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: 50 });
-    restoreNav();
-    restoreFirst();
-    restoreSecond();
+    it("先頭の項目が見えたら先頭まで戻す", () => {
+      const { scrollTo, scrollBy, setVisible } = renderScrollable(LONG_ENTRIES);
+      setVisible(["b"]);
+      scrollTo.mockClear();
+      scrollBy.mockClear();
+      setVisible(["a"]);
+      expect(scrollTo.mock.calls).toEqual([[{ top: 0 }]]);
+      expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it("最初の見出しより上へ戻ったら先頭まで戻す", () => {
+      const { scrollTo, setVisible } = renderScrollable(LONG_ENTRIES);
+      setVisible(["b"]);
+      scrollTo.mockClear();
+      setVisible(["b"], false);
+      expect(scrollTo.mock.calls).toEqual([[{ top: 0 }]]);
+    });
+
+    it("最上位の active が変わらなくても、最後の項目が見えたら末尾まで動かす", () => {
+      const { scrollTo, setVisible } = renderScrollable(LONG_ENTRIES);
+      setVisible(["b", "b2"]);
+      scrollTo.mockClear();
+      setVisible(["c"]);
+      expect(scrollTo.mock.calls).toEqual([[{ top: 500 }]]);
+    });
   });
 
   it("focuses the heading and replaces the URL hash on TOC link click", () => {

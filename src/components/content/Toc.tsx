@@ -76,32 +76,60 @@ const styles = stylex.create({
   },
 });
 
+// 見出し id と衝突しないよう、id に使えない空白を含める。
+const SCROLL_START = " start";
+const SCROLL_END = " end";
+
+/**
+ * 目次のスクロール先を、先頭・末尾・見出し id のいずれかで返す。
+ *
+ * 最初の active なリンクが見える分だけ動かすと、ページの両端で「Contents」の見出しや
+ * 末尾の項目が隠れたまま残るため、両端の項目が active なら端まで動かす。
+ */
+function findScrollTarget(entries: readonly TocEntry[], activeIds: ReadonlySet<string>): string {
+  const first = entries.findIndex((entry) => activeIds.has(entry.id));
+  // 本文は最後の見出しの section で終わるため、active がないのは最初の見出しより上にいるとき。
+  if (first === -1) return SCROLL_START;
+
+  // `rehypeSectionize` は h3 section を親 h2 section の内側にネストするため、h2 は配下の
+  // h3 を読んでいる間も active のまま残る。h2 に合わせると現在の h3 が nav の可視領域から
+  // 外れるので、配下に active な h3 があればそちらを選ぶ。
+  let top = first;
+  if (entries[first]?.depth === 2) {
+    for (let i = first + 1; entries[i]?.depth === 3; i++) {
+      if (activeIds.has(entries[i]!.id)) {
+        top = i;
+        break;
+      }
+    }
+  }
+
+  // 先頭の h2 とその直下の h3 が同時に見えている場合も先頭とみなす。
+  if (first === 0 && top <= 1) return SCROLL_START;
+  if (activeIds.has(entries.at(-1)!.id)) return SCROLL_END;
+  return entries[top]!.id;
+}
+
 export function Toc({ entries, variant = "side" }: TocProps) {
   const activeIds = useTocActive(entries.map((entry) => entry.id));
   const navRef = useRef<HTMLElement>(null);
 
-  const topActiveId = useMemo(() => {
-    // 親 h2 よりも最初の active な h3 を優先する。`rehypeSectionize` は各 h3
-    // section を親 h2 section の内側にネストするため、h2 はその h3 子要素の
-    // 範囲全体にわたって `activeIds` に残り続ける。entries の順序で厳密に選ぶと、
-    // 読者が h3 サブセクションの奥深くまで進んだ後でも sync-scroll が h2 に
-    // 取り残され、nav の可視領域より下にある後続の h3 リンクを隠してしまう。
-    // 最初の active な entry にフォールバックすることで、h3 が関与しない兄弟 h2
-    // 間の遷移についてはガイドが定める「最上位の active」挙動を保つ。
-    let firstActive: string | undefined;
-    for (const entry of entries) {
-      if (!activeIds.has(entry.id)) continue;
-      if (entry.depth === 3) return entry.id;
-      if (firstActive === undefined) firstActive = entry.id;
-    }
-    return firstActive;
-  }, [entries, activeIds]);
+  const scrollTarget = useMemo(() => findScrollTarget(entries, activeIds), [entries, activeIds]);
 
   useEffect(() => {
-    if (!topActiveId) return;
     const nav = navRef.current;
-    if (!nav) return;
-    const link = nav.querySelector<HTMLAnchorElement>(`[data-toc-id="${CSS.escape(topActiveId)}"]`);
+    if (!nav || typeof nav.scrollTo !== "function") return;
+    if (scrollTarget === SCROLL_START) {
+      nav.scrollTo({ top: 0 });
+      return;
+    }
+    if (scrollTarget === SCROLL_END) {
+      nav.scrollTo({ top: nav.scrollHeight });
+      return;
+    }
+    const link = nav.querySelector<HTMLAnchorElement>(
+      `[data-toc-id="${CSS.escape(scrollTarget)}"]`,
+    );
     if (!link) return;
     // document ではなく nav だけをスクロールする。scrollIntoView はすべての祖先
     // スクロールコンテナをたどるため、sticky な列が一時的に画面外へ逸れている
@@ -112,8 +140,8 @@ export function Toc({ entries, variant = "side" }: TocProps) {
     let delta = 0;
     if (linkRect.top < navRect.top) delta = linkRect.top - navRect.top;
     else if (linkRect.bottom > navRect.bottom) delta = linkRect.bottom - navRect.bottom;
-    if (delta !== 0 && typeof nav.scrollBy === "function") nav.scrollBy({ top: delta });
-  }, [topActiveId]);
+    if (delta !== 0) nav.scrollBy({ top: delta });
+  }, [scrollTarget]);
 
   // anchor ごとに handler を付けるのではなく、nav レベルで click を委譲する。
   // <nav> が mount した瞬間に listener が付くよう、コールバック ref を介して

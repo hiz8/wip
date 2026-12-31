@@ -9,25 +9,12 @@ import { SITE_DESCRIPTION } from "@/lib/config/static.ts";
 import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 
 const styles = stylex.create({
-  header: {
-    display: "flex",
-    flexDirection: "column",
-    gap: space.s2,
-    marginBottom: space.s5,
-    paddingBottom: space.s4,
-    borderBlockEndWidth: 1,
-    borderBlockEndStyle: "solid",
-    borderBlockEndColor: colors.borderSubtle,
-  },
   title: {
+    marginBottom: space.s5,
     fontSize: typography.fontSize3xl,
     fontWeight: typography.weightBold,
     lineHeight: typography.lineHeightTight,
     color: colors.textPrimary,
-  },
-  meta: {
-    color: colors.textMuted,
-    fontSize: typography.fontSizeSm,
   },
 });
 
@@ -56,20 +43,19 @@ function NoteDetail() {
   const tree = useLoaderData({ from: "/notes" });
   const header = useMemo(
     () => (
-      <header {...stylex.props(styles.header)}>
+      <header>
         <h1 {...stylex.props(styles.title)}>{note.title}</h1>
-        <p {...stylex.props(styles.meta)}>
-          Created <time dateTime={note.created}>{note.created.slice(0, 10)}</time>
-          {" · Updated "}
-          <time dateTime={note.updated}>{note.updated.slice(0, 10)}</time>
-        </p>
       </header>
     ),
-    [note.title, note.created, note.updated],
+    [note.title],
   );
   const crumb = useMemo<DetailCrumb>(
     () => ({ to: "/notes", label: "Notes", middle: note.folder, current: note.title }),
     [note.folder, note.title],
+  );
+  const meta = useMemo(
+    () => ({ created: note.created, updated: note.updated, tags: note.tags }),
+    [note.created, note.updated, note.tags],
   );
 
   return (
@@ -80,7 +66,7 @@ function NoteDetail() {
       toc={note.toc}
       backlinks={note.incomingLinks}
       crumb={crumb}
-      tags={note.tags}
+      meta={meta}
       html={note.html}
       header={header}
       footnotes={note.footnotes}

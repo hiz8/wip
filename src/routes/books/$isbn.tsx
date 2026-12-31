@@ -47,6 +47,7 @@ function BookDetail() {
     () => ({ to: "/books", label: "Books", current: book.title }),
     [book.title],
   );
+  const meta = useMemo(() => ({ tags: book.tags }), [book.tags]);
 
   return (
     <DetailShell
@@ -56,7 +57,7 @@ function BookDetail() {
       toc={book.toc}
       backlinks={book.incomingLinks}
       crumb={crumb}
-      tags={book.tags}
+      meta={meta}
       html={book.html}
       header={header}
       footnotes={book.footnotes}
