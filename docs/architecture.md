@@ -52,6 +52,7 @@
 
 - Rust 製で高速
 - ESLint 互換のルールセットをサポート
+- StyleX の検査は `@stylexjs/eslint-plugin` を oxlint の `jsPlugins` で読み込んで行う (ESLint 本体は使わない)
 
 ## ディレクトリ構成
 
