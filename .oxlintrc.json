@@ -12,6 +12,7 @@
     "node",
     "import"
   ],
+  "jsPlugins": ["@stylexjs/eslint-plugin"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -34,6 +35,10 @@
     "src/routeTree.gen.ts"
   ],
   "rules": {
+    "@stylexjs/valid-styles": "error",
+    "@stylexjs/valid-shorthands": "error",
+    "@stylexjs/no-legacy-contextual-styles": "error",
+    "@stylexjs/no-unused": "error",
     // React 19 new JSX transform doesn't need React in scope.
     "react/react-in-jsx-scope": "off",
     // Markdown pipeline orchestrator and stateful per-item rendering
