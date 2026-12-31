@@ -6,12 +6,12 @@ const MOTION_OK = "@media (prefers-reduced-motion: no-preference)";
 
 // 飛行機雲は空に対して静止し、先端だけが伸びて古い側から薄れる。長さ方向の模様がないため、
 // 「先端が細く濃く、末尾が広く薄い」帯を等速で流すだけで同じ見え方になり、transform だけで済む。
-// 帯はバナー幅の 2.5 倍なので、先端が抜けた後も雲が残り、ゆっくり消える。
-// 41% 以降は画面外で待機し、次の飛行機雲までの間になる。
+// 帯はバナー幅の 6.5 倍なので、先端が抜けた後も雲が残り、ゆっくり消える。
+// 45% 以降は画面外で待機し、次の飛行機雲までの間になる。
 const cross = stylex.keyframes({
-  "0%": { transform: "translateX(-102%)" },
-  "41%": { transform: "translateX(32%)" },
-  "100%": { transform: "translateX(32%)" },
+  "0%": { transform: "translateX(-101%)" },
+  "45%": { transform: "translateX(0)" },
+  "100%": { transform: "translateX(0)" },
 });
 
 // CSS の random() は要素とプロパティごとに 1 度だけ値を決めるため、結果はページを開くたびに
@@ -67,18 +67,18 @@ const styles = stylex.create({
     position: "absolute",
     top: 0,
     left: 0,
-    width: "250%",
+    width: "650%",
     height: "100%",
     // アニメーションしないとき (動きを減らす設定・開始待ち) は画面外に置く。
-    transform: "translateX(-102%)",
+    transform: "translateX(-101%)",
     animationName: { default: "none", [MOTION_OK]: cross },
     // 2 本の周期が別々の値になるので、間隔も繰り返すたびに少しずつずれる。
-    animationDuration: stylex.firstThatWorks("random(95s, 120s)", "105s"),
+    animationDuration: stylex.firstThatWorks("random(175s, 205s)", "190s"),
     animationTimingFunction: "linear",
     animationIterationCount: "infinite",
   },
   delayFirst: { animationDelay: "5s" },
-  delaySecond: { animationDelay: stylex.firstThatWorks("random(52s, 66s)", "58s") },
+  delaySecond: { animationDelay: stylex.firstThatWorks("random(92s, 108s)", "100s") },
   vapor: {
     display: "block",
     width: "100%",
@@ -107,7 +107,7 @@ function Trail({ second = false }: { second?: boolean }) {
         {VAPOR_HALF_HEIGHTS.map((h) => (
           <polygon
             key={h}
-            points={`0,${12 - h} 992,11 992,13 0,${12 + h}`}
+            points={`0,${12 - h} 997,11 997,13 0,${12 + h}`}
             fill="currentColor"
             fillOpacity={0.4}
           />
