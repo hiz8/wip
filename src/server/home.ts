@@ -9,7 +9,6 @@ export type {
   HomePageData,
   HomeRecentItem,
   HomeFeaturedItem,
-  HomeCounts,
   HomeSocialLink,
 } from "./projectHomePage.ts";
 

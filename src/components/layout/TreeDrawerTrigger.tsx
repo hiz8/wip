@@ -25,7 +25,7 @@ const styles = stylex.create({
   },
 });
 
-// モバイル (< 768px) 限定。パンくずの先頭に置き、クリックでツリードロワーを開く。
+// モバイル (< 768px) 限定。詳細ページではパンくずの先頭、一覧ページでは見出しの左に置き、クリックでツリードロワーを開く。
 // ツリーを持たないページ (hasTree=false) では描画しない。
 export function TreeDrawerTrigger() {
   const { hasTree, open } = useTreeDrawer();

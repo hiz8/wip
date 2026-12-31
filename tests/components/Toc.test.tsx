@@ -102,7 +102,7 @@ function stubRect(el: Element, rect: Partial<DOMRect>): () => void {
 }
 
 function activeLinks(): Set<string> {
-  const nav = screen.getByRole("navigation", { name: "目次" });
+  const nav = screen.getByRole("navigation", { name: "Contents" });
   const active = new Set<string>();
   for (const a of nav.querySelectorAll<HTMLAnchorElement>("a")) {
     if (a.getAttribute("aria-current") === "location") {

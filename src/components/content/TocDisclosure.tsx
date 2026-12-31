@@ -34,7 +34,7 @@ export function TocDisclosure({ entries }: TocDisclosureProps) {
   if (!hasToc(entries)) return null;
   return (
     <details {...stylex.props(styles.root)}>
-      <summary {...stylex.props(styles.summary)}>目次</summary>
+      <summary {...stylex.props(styles.summary)}>Contents</summary>
       <div {...stylex.props(styles.body)}>
         <Toc entries={entries} variant="inline" />
       </div>

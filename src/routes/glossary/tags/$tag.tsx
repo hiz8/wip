@@ -78,7 +78,6 @@ function GlossaryByTag() {
                 <GlossaryListRow
                   slug={term.slug}
                   term={term.term}
-                  furigana={term.furigana}
                   summary={term.summary}
                   showDivider={index > 0}
                 />

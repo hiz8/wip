@@ -28,6 +28,8 @@ const styles = stylex.create({
     fontSize: typography.fontSizeXs,
     fontWeight: typography.weightSemibold,
     lineHeight: typography.lineHeightNormal,
+    textTransform: "uppercase",
+    letterSpacing: "0.06em",
     color: colors.textMuted,
   },
   list: {
@@ -155,10 +157,10 @@ export function Toc({ entries, variant = "side" }: TocProps) {
   if (!hasToc(entries)) return null;
 
   return (
-    <nav ref={handleNavRef} {...stylex.props(styles.nav)} aria-label="目次">
+    <nav ref={handleNavRef} {...stylex.props(styles.nav)} aria-label="Contents">
       {variant === "side" ? (
         <p {...stylex.props(styles.heading)} aria-hidden="true">
-          目次
+          Contents
         </p>
       ) : null}
       <ul {...stylex.props(styles.list)}>

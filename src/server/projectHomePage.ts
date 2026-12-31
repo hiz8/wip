@@ -28,13 +28,6 @@ export interface HomeFeaturedItem {
   updated: string | null;
 }
 
-export interface HomeCounts {
-  notes: number;
-  glossary: number;
-  books: number;
-  blog: number;
-}
-
 export interface HomeSocialLink {
   label: string;
   url: string;
@@ -42,14 +35,9 @@ export interface HomeSocialLink {
 }
 
 export interface HomePageData {
-  introHtml: string | null;
-  aboutHtml: string | null;
   recent: HomeRecentItem[];
-  counts: HomeCounts;
   featured: HomeFeaturedItem[];
   socialLinks: HomeSocialLink[];
-  /** スカイバナーのフッターに表示する著者名 (config.author.name)。 */
-  authorName: string;
 }
 
 interface NormalizedItem {
@@ -155,13 +143,6 @@ export async function projectHomePage(): Promise<HomePageData> {
       ),
     );
 
-  const counts: HomeCounts = {
-    notes: ds.notes.length,
-    glossary: ds.glossary.length,
-    books: ds.books.length,
-    blog: ds.blog.length,
-  };
-
   const socialLinks: HomeSocialLink[] = (config.author.socialLinks ?? []).map((link) =>
     link.icon === undefined
       ? { label: link.label, url: link.url }
@@ -169,12 +150,8 @@ export async function projectHomePage(): Promise<HomePageData> {
   );
 
   return {
-    introHtml: ds.siteContent.introHtml,
-    aboutHtml: ds.siteContent.aboutHtml,
     recent,
-    counts,
     featured,
     socialLinks,
-    authorName: config.author.name,
   };
 }

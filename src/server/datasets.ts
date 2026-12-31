@@ -53,9 +53,9 @@ export interface SiteDataset {
   };
   imageMapping: readonly ImageMappingEntry[];
   coverBySlug: ReadonlyMap<string, string>;
-  // トップページ固有コンテンツ (`_site/home.md` / `_site/about.md`)。Notes 収集の
-  // 対象外なので直接読み込み、コンテンツグラフ index 込みでフル解決する。ファイル
-  // 不在時は null となり、トップページ側で該当セクションを描画しない。
+  // サイト固有の本文 (`_site/home.md` / `_site/about.md`)。現在はどのページにも表示せず、
+  // 今後追加する /about で使う。Notes 収集の対象外なので直接読み込み、コンテンツグラフ
+  // index 込みでフル解決する。ファイル不在時は null。
   siteContent: {
     introHtml: string | null;
     aboutHtml: string | null;

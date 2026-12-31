@@ -3,7 +3,11 @@ import { resolve } from "node:path";
 import { resolveConfig } from "@/lib/config/index.ts";
 import type { SiteConfigParsed } from "@/lib/config/schema.ts";
 import siteConfigInput from "../../site.config.ts";
-import { __resetSiteDatasetForTests, __setSiteDatasetConfigForTests } from "@/server/datasets.ts";
+import {
+  __resetSiteDatasetForTests,
+  __setSiteDatasetConfigForTests,
+  getSiteDataset,
+} from "@/server/datasets.ts";
 import { projectHomePage } from "@/server/projectHomePage.ts";
 
 const fixturesVault = resolve(__dirname, "../fixtures/vault");
@@ -45,16 +49,6 @@ describe("projectHomePage (home page loader)", () => {
     expect(data.recent.some((item) => item.slug === "react-fiber")).toBe(false);
   });
 
-  it("件数は各タイプの公開コンテンツ数と一致する", async () => {
-    __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const data = await projectHomePage();
-
-    // draft / archived は除外済み (サブフォルダの frontend/nested.md を含む)。
-    expect(data.counts.notes).toBe(5);
-    expect(data.counts.glossary).toBe(4);
-    expect(data.counts.books).toBe(3);
-  });
-
   it("Featured は frontmatter featured:true のみを抽出する", async () => {
     __setSiteDatasetConfigForTests(loadFixtureConfig());
     const data = await projectHomePage();
@@ -66,29 +60,17 @@ describe("projectHomePage (home page loader)", () => {
 
   it("自己紹介本文 (_site/home.md) を HTML 化し wiki-link をフル解決する", async () => {
     __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const data = await projectHomePage();
+    const { siteContent } = await getSiteDataset();
 
-    expect(data.introHtml).not.toBeNull();
-    expect(data.introHtml).toContain('href="/notes/note-a"');
+    expect(siteContent.introHtml).not.toBeNull();
+    expect(siteContent.introHtml).toContain('href="/notes/note-a"');
   });
 
   it("_site/about.md が存在しない場合は aboutHtml を null とする (graceful skip)", async () => {
     __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const data = await projectHomePage();
+    const { siteContent } = await getSiteDataset();
 
-    expect(data.aboutHtml).toBeNull();
-  });
-
-  it("著者名は config.author.name を返す (スカイバナーのフッター用)", async () => {
-    const base = loadFixtureConfig();
-    const config: SiteConfigParsed = {
-      ...base,
-      author: { ...base.author, name: "テスト著者" },
-    };
-    __setSiteDatasetConfigForTests(config);
-    const data = await projectHomePage();
-
-    expect(data.authorName).toBe("テスト著者");
+    expect(siteContent.aboutHtml).toBeNull();
   });
 
   it("外部リンクは config の author.socialLinks をそのまま返す", async () => {
@@ -119,13 +101,5 @@ describe("projectHomePage (home page loader)", () => {
       page: 1,
       anchorId: "p-2025-12-11-0930",
     });
-  });
-
-  it("コンテンツ入口の件数に blog が入る", async () => {
-    __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const data = await projectHomePage();
-
-    // published のみ。
-    expect(data.counts.blog).toBe(5);
   });
 });

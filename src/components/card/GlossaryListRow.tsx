@@ -7,7 +7,6 @@ import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 interface GlossaryListRowProps {
   slug: string;
   term: string;
-  furigana: string | null;
   summary: string | null;
   /** 先頭行のみ false (行間罫線を引かない)。 */
   showDivider: boolean;
@@ -25,18 +24,6 @@ const styles = stylex.create({
   dividerDashed: {
     borderTopStyle: "dashed",
   },
-  termCell: {
-    display: "inline",
-  },
-  furigana: {
-    fontSize: typography.fontSizeXs,
-    color: colors.textMuted,
-    marginInlineStart: space.s2,
-  },
-  hintInline: {
-    marginInlineStart: space.s2,
-    whiteSpace: "nowrap",
-  },
   def: {
     fontSize: typography.fontSizeSm,
     lineHeight: typography.lineHeightRelaxed,
@@ -44,14 +31,8 @@ const styles = stylex.create({
   },
 });
 
-// Glossary 索引の 1 行 (用語 + ふりがな + 詳細 → (hover 時のみ) | 定義文)。行全体がリンク。
-export function GlossaryListRow({
-  slug,
-  term,
-  furigana,
-  summary,
-  showDivider,
-}: GlossaryListRowProps) {
+// Glossary 索引の 1 行 (用語 | 定義文)。行全体がリンク。
+export function GlossaryListRow({ slug, term, summary, showDivider }: GlossaryListRowProps) {
   const params = useMemo(() => ({ slug }), [slug]);
   return (
     <Link
@@ -64,15 +45,7 @@ export function GlossaryListRow({
         stylex.defaultMarker(),
       )}
     >
-      <span {...stylex.props(styles.termCell)}>
-        <span {...stylex.props(listRow.title)}>{term}</span>
-        {furigana !== null && furigana.trim() !== "" && (
-          <span {...stylex.props(styles.furigana)}>{furigana}</span>
-        )}
-        <span {...stylex.props(listRow.openHint, styles.hintInline)} aria-hidden="true">
-          詳細 →
-        </span>
-      </span>
+      <span {...stylex.props(listRow.title)}>{term}</span>
       <span {...stylex.props(styles.def)}>{summary}</span>
     </Link>
   );

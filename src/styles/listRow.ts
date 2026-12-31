@@ -59,21 +59,6 @@ export const listRow = stylex.create({
     transitionProperty: "color",
     transitionDuration: "120ms",
   },
-  // 「開く →」などの行 hover 時のみ現れるヒント。
-  openHint: {
-    fontSize: typography.fontSizeXs,
-    color: colors.accent,
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover")]: 1,
-      [stylex.when.ancestor(":focus-visible")]: 1,
-    },
-    transitionProperty: "opacity",
-    transitionDuration: "120ms",
-  },
-  openHintLink: {
-    color: colors.link,
-  },
   date: {
     fontSize: typography.fontSizeXs,
     color: colors.textMuted,

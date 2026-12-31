@@ -41,13 +41,7 @@ function NotesIndex() {
   return (
     <AppShell variant="list" treeSidebar={treeSidebar}>
       <div {...stylex.props(styles.wrap)}>
-        <IndexPageHeader
-          crumbRoot="Notes"
-          crumbCurrent="最近の更新"
-          title="Notes"
-          sub="タスクなどに取り組む際に参照する情報や考えをまとめたノート。原則、意図的に書きかけの状態となっている。"
-          tagsTo="/notes/tags"
-        />
+        <IndexPageHeader title="Notes" tagsTo="/notes/tags" />
 
         {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- list-style:none で失われる list ロールを VoiceOver 向けに明示 */}
         <ul {...stylex.props(styles.list)} role="list">
