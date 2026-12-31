@@ -5,7 +5,7 @@
  *
  * バナー (HomeBanner) のスカイグラデーションと文字色はテーマで切り替える。
  * light は昼の青空 (明るい青→シアン→クリーム)、dark は夜空
- * (ミッドナイトのグラデーション + 散らした星) に変わる。
+ * (ミッドナイトのグラデーション + 瞬く星) に変わる。
  * 昼の配色をそのまま dark ページに重ねると明るすぎて浮くため。
  * 多段グラデーションは StyleX トークンにしづらいので CSS var として定義し、
  * dark override は他の *-vars.css と同じく [data-theme-resolved="dark"] で行う。
@@ -41,30 +41,15 @@
     --banner-tagline: rgba(28, 39, 76, 0.78);
     --banner-foot: rgba(28, 39, 76, 0.6);
     --banner-foot-rule: rgba(28, 39, 76, 0.15);
-    --banner-contrail-opacity: 0.9;
+    /* 昼は飛行機雲 (ContrailSky)、夜は星 (StarrySky) だけを表示する。 */
+    --banner-contrail-display: block;
+    --banner-stars-display: none;
   }
 
-  /* バナー — 夜 (dark)。星のレイヤーをミッドナイトのグラデーションの上に重ねる
-     (background-image のレイヤーは先頭が手前)。 */
+  /* バナー — 夜 (dark)。星は瞬かせるため背景に含めず、StarrySky が要素として重ねる。 */
   [data-theme-resolved="dark"] {
-    --banner-gradient:
-      radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
-      radial-gradient(1px 1px at 33% 11%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-      radial-gradient(1px 1px at 47% 23%, rgba(220, 230, 255, 0.6) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 61% 13%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
-      radial-gradient(1px 1px at 76% 20%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
-      radial-gradient(1px 1px at 89% 12%, rgba(220, 230, 255, 0.55) 50%, transparent 51%),
-      radial-gradient(1px 1px at 9% 35%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 25% 42%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-      radial-gradient(1px 1px at 52% 37%, rgba(220, 230, 255, 0.55) 50%, transparent 51%),
-      radial-gradient(1px 1px at 69% 45%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 83% 38%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-      radial-gradient(1px 1px at 18% 53%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
-      radial-gradient(1px 1px at 43% 56%, rgba(220, 230, 255, 0.5) 50%, transparent 51%),
-      radial-gradient(1px 1px at 72% 58%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
-      linear-gradient(180deg, #060c26 0%, #0c1644 40%, #132152 70%, #1c2d66 100%);
-    /* 夜空は雲を持たない。全レイヤー (星 + グラデーション) に効く 1 値へ戻し、
-       light の 2 値 (雲用) リストが星レイヤーに繰り返し適用されるのを防ぐ。 */
+    --banner-gradient: linear-gradient(180deg, #060c26 0%, #0c1644 40%, #132152 70%, #1c2d66 100%);
+    /* 夜空は雲を持たずグラデーションだけなので、light の 2 値 (雲用) リストを 1 値へ戻す。 */
     --banner-bg-position: center;
     --banner-bg-position-wide: center;
     --banner-bg-size: auto;
@@ -73,7 +58,7 @@
     --banner-tagline: rgba(223, 230, 255, 0.8);
     --banner-foot: rgba(212, 221, 255, 0.62);
     --banner-foot-rule: rgba(255, 255, 255, 0.16);
-    /* 月明かりに照らされた程度に抑え、背後を通っても文字のコントラストを保つ。 */
-    --banner-contrail-opacity: 0.35;
+    --banner-contrail-display: none;
+    --banner-stars-display: block;
   }
 }

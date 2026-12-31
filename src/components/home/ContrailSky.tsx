@@ -22,7 +22,10 @@ const styles = stylex.create({
     inset: 0,
     pointerEvents: "none",
     color: "#fff",
-    opacity: "var(--banner-contrail-opacity)",
+    opacity: 0.9,
+    // テーマは CSS 変数で切り替える。visibility と違い、非表示の間はアニメーションも止まる。
+    // oxlint-disable-next-line @stylexjs/valid-styles -- 規則が display に var() を認めていない
+    display: "var(--banner-contrail-display)",
   },
   mirrored: {
     transform: "scaleX(-1)",

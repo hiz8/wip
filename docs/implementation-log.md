@@ -1363,18 +1363,20 @@ Books を「自分の読書記録」として位置づけ直し、本文テン�
 - 次フェーズの「引き継ぎメモ」も同タイミングで更新する
 - 完了済みフェーズの「引き継ぎメモ」は履歴として残してよいが、必要に応じて簡略化する
 
-## トップページ: バナーの飛行機雲 ✅ (2026-12-31)
+## トップページ: バナーの飛行機雲と星の瞬き ✅ (2026-12-31)
 
-バナーの空に、飛行機雲が横切って消える演出を追加した。表示仕様は `docs/ui-spec.md` の「トップページ」を参照。
+バナーの空に、昼 (light) は飛行機雲が横切って消える演出、夜 (dark) は星が瞬く演出を追加した。表示仕様は `docs/ui-spec.md` の「トップページ」を参照。
 
 ### 公開 API / 主要ファイル
 
 - `src/components/home/ContrailSky.tsx` — 飛行機雲。周期・角度・位置はこのファイルの styles で調整する
-- `src/styles/brand-vars.css` — `--banner-contrail-opacity` (dark では控えめにする)
+- `src/components/home/StarrySky.tsx` — 星。位置・大きさ・明るさは `STARS`、瞬き方は `twinkle` で調整する
+- `src/styles/brand-vars.css` — `--banner-contrail-display` / `--banner-stars-display` で昼夜の表示を切り替える
 
 ### 設計判断
 
 - JS のタイマーや canvas は使わず、CSS アニメーションの `transform` だけで動かす。「横切る・残る・消える・間を置く」は、バナー幅の 2.5 倍の帯を流すことと keyframes の待機区間で表す
 - ばらつきは CSS の `random()` で出す。静的サイトのままページを開くたびに値が変わり、JS もハイドレーションの不一致も生じない。2026-12 に主要ブラウザが揃ったばかりなので、`stylex.firstThatWorks` で固定値を併記する
 - `random()` の値は表示中に変わらず、アニメーションの繰り返しごとに引き直すことはできない。代わりに 2 本の周期を別々の値にし、間隔が繰り返しのたびにずれるようにした
+- 星は dark の `--banner-gradient` に含まれる radial-gradient だったが、1 つずつ瞬かせるため `StarrySky` の要素に移した。背景のままでは全体を描き直すアニメーションになる
 - 停止ボタンは置かない (理由は `docs/ui-spec.md` の「アクセシビリティ」)
