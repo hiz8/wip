@@ -1,4 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
+import { ContrailSky } from "@/components/home/ContrailSky.tsx";
+import { StarrySky } from "@/components/home/StarrySky.tsx";
 import { space, typography } from "@/styles/tokens.stylex.ts";
 
 interface HomeBannerProps {
@@ -73,6 +75,8 @@ export function HomeBanner({ title, tagline }: HomeBannerProps) {
         <h1 {...stylex.props(styles.title)}>{title}</h1>
         <p {...stylex.props(styles.tagline)}>{tagline}</p>
       </div>
+      <ContrailSky />
+      <StarrySky />
     </div>
   );
 }
