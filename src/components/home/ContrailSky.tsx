@@ -100,20 +100,24 @@ const styles = stylex.create({
 // 先端 (右端) から末尾へ広がる帯。入れ子に重ねて縁を柔らかくする。
 const VAPOR_HALF_HEIGHTS = [11, 8, 5, 2.5];
 
-function Trail({ second = false }: { second?: boolean }) {
+function Contrail({ second = false }: { second?: boolean }) {
   return (
-    <div {...stylex.props(styles.trail, second ? styles.delaySecond : styles.delayFirst)}>
-      <svg viewBox="0 0 1000 24" preserveAspectRatio="none" {...stylex.props(styles.vapor)}>
-        {VAPOR_HALF_HEIGHTS.map((h) => (
-          <polygon
-            key={h}
-            points={`0,${12 - h} 997,11 997,13 0,${12 + h}`}
-            fill="currentColor"
-            fillOpacity={0.4}
-          />
-        ))}
-      </svg>
-      <span {...stylex.props(styles.plane)} />
+    <div {...stylex.props(styles.sky, second && styles.mirrored)}>
+      <div {...stylex.props(styles.path, second ? styles.pathSecond : styles.pathFirst)}>
+        <div {...stylex.props(styles.trail, second ? styles.delaySecond : styles.delayFirst)}>
+          <svg viewBox="0 0 1000 24" preserveAspectRatio="none" {...stylex.props(styles.vapor)}>
+            {VAPOR_HALF_HEIGHTS.map((h) => (
+              <polygon
+                key={h}
+                points={`0,${12 - h} 997,11 997,13 0,${12 + h}`}
+                fill="currentColor"
+                fillOpacity={0.4}
+              />
+            ))}
+          </svg>
+          <span {...stylex.props(styles.plane)} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -121,16 +125,8 @@ function Trail({ second = false }: { second?: boolean }) {
 export function ContrailSky() {
   return (
     <div aria-hidden="true">
-      <div {...stylex.props(styles.sky)}>
-        <div {...stylex.props(styles.path, styles.pathFirst)}>
-          <Trail />
-        </div>
-      </div>
-      <div {...stylex.props(styles.sky, styles.mirrored)}>
-        <div {...stylex.props(styles.path, styles.pathSecond)}>
-          <Trail second />
-        </div>
-      </div>
+      <Contrail />
+      <Contrail second />
     </div>
   );
 }

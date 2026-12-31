@@ -39,8 +39,6 @@
     --banner-bg-repeat: no-repeat;
     --banner-text: #1c274c;
     --banner-tagline: rgba(28, 39, 76, 0.78);
-    --banner-foot: rgba(28, 39, 76, 0.6);
-    --banner-foot-rule: rgba(28, 39, 76, 0.15);
     /* 昼は飛行機雲 (ContrailSky)、夜は星 (StarrySky) だけを表示する。 */
     --banner-contrail-display: block;
     --banner-stars-display: none;
@@ -56,8 +54,6 @@
     --banner-bg-repeat: no-repeat;
     --banner-text: #eaefff;
     --banner-tagline: rgba(223, 230, 255, 0.8);
-    --banner-foot: rgba(212, 221, 255, 0.62);
-    --banner-foot-rule: rgba(255, 255, 255, 0.16);
     --banner-contrail-display: none;
     --banner-stars-display: block;
   }
