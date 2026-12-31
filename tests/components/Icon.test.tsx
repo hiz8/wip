@@ -21,8 +21,6 @@ const TYPES: readonly IconType[] = [
   "sun",
   "moon",
   "panelLeft",
-  "pause",
-  "play",
 ];
 
 describe("Icon", () => {

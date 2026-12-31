@@ -45,8 +45,6 @@ const ALL_TYPES: readonly IconType[] = [
   "menuDotsVertical",
   "menuDotsVerticalBold",
   "panelLeft",
-  "pause",
-  "play",
 ];
 
 const styles = stylex.create({
