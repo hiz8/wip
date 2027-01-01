@@ -40,6 +40,17 @@ describe("collectDesignSystem", () => {
   });
 
   it("フォルダ全体でファイル名が重複したらエラー", async () => {
-    await expect(load("ds-invalid/dup")).rejects.toThrow(BuildError);
+    const error = await load("ds-invalid/dup").then(
+      () => null,
+      (reason: unknown) => reason,
+    );
+    expect(error).toBeInstanceOf(BuildError);
+    const { message } = error as BuildError;
+    // 収集順に依存しないよう、どちらのファイルが相手として示されてもよい
+    expect(message).toMatch(
+      /slug "Tooltip" collides with DesignSystem\/(components|guidelines)\/Tooltip\.md\./u,
+    );
+    // 種別に依存しない文言にする
+    expect(message).not.toContain("Notes");
   });
 });
