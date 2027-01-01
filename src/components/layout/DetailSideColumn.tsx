@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import type { BacklinkRef, ContentType, TocEntry } from "@/types/content.ts";
+import type { BacklinkRef, LinkableContentType, TocEntry } from "@/types/content.ts";
 import { space } from "@/styles/tokens.stylex.ts";
 import { DetailMeta, hasMeta, type DetailMetaData } from "@/components/content/DetailMeta.tsx";
 import { Toc } from "@/components/content/Toc.tsx";
@@ -8,7 +8,7 @@ import { Backlinks } from "@/components/common/Backlinks.tsx";
 interface DetailSideColumnProps {
   toc: readonly TocEntry[];
   backlinks: readonly BacklinkRef[];
-  type: Exclude<ContentType, "blog">;
+  type: LinkableContentType;
   meta: DetailMetaData;
 }
 

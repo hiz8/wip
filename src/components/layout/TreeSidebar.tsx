@@ -48,6 +48,12 @@ const COPY: Record<ContentType, TreeKindCopy> = {
     searchAriaLabel: "Filter tags",
     emptyMessage: "No tags",
   },
+  ds: {
+    ariaLabel: "Design System",
+    searchPlaceholder: "Filter…",
+    searchAriaLabel: "Filter design system",
+    emptyMessage: "No pages match.",
+  },
 };
 
 const styles = stylex.create({

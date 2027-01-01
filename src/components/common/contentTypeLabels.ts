@@ -6,4 +6,5 @@ export const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
   glossary: "Glossary",
   books: "Books",
   blog: "Blog",
+  ds: "Design System",
 };

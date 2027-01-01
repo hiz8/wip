@@ -24,6 +24,7 @@ export default defineConfig({
         "Clips/**",
         "Clippings/**",
         "_site/**",
+        "DesignSystem/**",
         "TIL/**",
         "Templates/**",
         "tmp/**",
@@ -42,6 +43,9 @@ export default defineConfig({
       feedMaxItems: 20,
       // ファイル名日時の解釈タイムゾーン
       timezone: "+09:00",
+    },
+    designSystem: {
+      path: "DesignSystem",
     },
   },
   pages: {

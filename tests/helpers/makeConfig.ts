@@ -17,11 +17,12 @@ export function makeConfig(vaultRelative: string): SiteConfigParsed {
       vaultRoot: resolve(fixturesDir, vaultRelative),
       notes: {
         path: ".",
-        exclude: ["Glossary/**", "Books/**", "Blog/**", "Clips/**", "_site/**"],
+        exclude: ["Glossary/**", "Books/**", "Blog/**", "Clips/**", "_site/**", "DesignSystem/**"],
       },
       glossary: { path: "Glossary" },
       books: { path: "Books" },
       blog: { path: "Blog", feedMaxItems: 20, timezone: "+09:00" },
+      designSystem: { path: "DesignSystem" },
     },
     build: { outDir: "dist", publicDir: "public", strict: true },
     features: { rss: true, sitemap: true, search: true },

@@ -1,4 +1,9 @@
-export type ContentType = "notes" | "glossary" | "books" | "blog";
+export type ContentType = "notes" | "glossary" | "books" | "blog" | "ds";
+
+/** タグ・バックリンク・詳細メタを持つ種別。 */
+export type LinkableContentType = "notes" | "glossary" | "books";
+
+export type DsKind = "index" | "principles" | "guidelines" | "components";
 
 export type Status = "published" | "draft" | "archived";
 
@@ -41,6 +46,11 @@ export interface BlogFrontmatter {
   status: Status;
 }
 
+export interface DsFrontmatter extends BaseFrontmatter {
+  title?: string;
+  order?: number;
+}
+
 export interface ContentItem<F extends BaseFrontmatter = BaseFrontmatter> {
   type: ContentType;
   slug: string;
@@ -48,6 +58,8 @@ export interface ContentItem<F extends BaseFrontmatter = BaseFrontmatter> {
   absolutePath: string;
   frontmatter: F;
   body: string;
+  // type が "ds" のときだけ設定する
+  dsKind?: DsKind;
 }
 
 export interface TocEntry {
