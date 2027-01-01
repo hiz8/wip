@@ -1463,7 +1463,7 @@ Vault の `_site/about.md` / `_site/now.md` を本文とする 2 ページを追
 - fixtures の Vault (`tests/fixtures/vault`) で本番ビルドと post-build が成功
 - `dist/client/ds` に 10 ページを生成 (トップ、原則、トークン、ガイドライン一覧と各 2 ページ (うち 1 つは日本語と空白を含む slug)、コンポーネント一覧と各 3 ページ)。sitemap にも `/ds` 系の 10 URL を出力
 - プレビューをブラウザで確認: Tree の全展開と選択行、パンくず、目次、Marginalia、デモ枠、ダークモード、モバイル幅 (横はみ出しなし、ドロワーのトリガーあり)
-- `DesignSystem/` フォルダのない Vault でのビルドは `tests/server/designSystem.test.ts` で検証。実ビルドでは未確認
+- `DesignSystem/` フォルダを取り除いた fixtures の Vault で本番ビルドと post-build が成功 (`tests/server/designSystem.test.ts` でも検証)。`/ds` 配下は 8 ページ (トップ、原則、トークン、ガイドライン一覧、コンポーネント一覧と各 3 ページ) が生成され、sitemap にも 8 URL を出力した。ガイドライン一覧には「ガイドラインはまだありません。」が表示され、Tree に `Guidelines` フォルダは出ない
 
 ### 次の段階
 
