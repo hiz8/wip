@@ -7,9 +7,10 @@ import { Backlinks } from "@/components/common/Backlinks.tsx";
 
 interface DetailSideColumnProps {
   toc: readonly TocEntry[];
-  backlinks: readonly BacklinkRef[];
-  type: LinkableContentType;
-  meta: DetailMetaData;
+  backlinks?: readonly BacklinkRef[];
+  // メタ情報は type と meta がそろうときだけ描画する (Design System はどちらも持たない)。
+  type?: LinkableContentType;
+  meta?: DetailMetaData;
 }
 
 const styles = stylex.create({
@@ -37,12 +38,12 @@ export function DetailSideColumn({ toc, backlinks, type, meta }: DetailSideColum
   return (
     <div {...stylex.props(styles.root)}>
       <Toc entries={toc} />
-      {backlinks.length > 0 ? (
+      {backlinks !== undefined && backlinks.length > 0 ? (
         <div {...stylex.props(styles.backlinks)}>
           <Backlinks links={backlinks} />
         </div>
       ) : null}
-      {hasMeta(meta) ? (
+      {type !== undefined && meta !== undefined && hasMeta(meta) ? (
         <div {...stylex.props(styles.meta)}>
           <DetailMeta type={type} meta={meta} />
         </div>

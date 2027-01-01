@@ -1,0 +1,86 @@
+import * as stylex from "@stylexjs/stylex";
+import { useLoaderData } from "@tanstack/react-router";
+import { useMemo, type ReactNode } from "react";
+import { Breadcrumb } from "@/components/common/Breadcrumb.tsx";
+import { PageHeading } from "@/components/common/PageHeading.tsx";
+import { hasToc } from "@/components/content/Toc.tsx";
+import { TocDisclosure } from "@/components/content/TocDisclosure.tsx";
+import { AppShell } from "@/components/layout/AppShell.tsx";
+import { DetailLayout } from "@/components/layout/DetailLayout.tsx";
+import { DetailSideColumn } from "@/components/layout/DetailSideColumn.tsx";
+import { TreeSidebar } from "@/components/layout/TreeSidebar.tsx";
+import type { TocEntry } from "@/types/content.ts";
+
+interface DsShellProps {
+  /** Tree の選択行。Tree に行がない一覧ページは null。 */
+  activeSlug: string | null;
+  crumb: {
+    middle?: { label: string; to: "/ds/guidelines" | "/ds/components" };
+    current: string;
+  };
+  title: string;
+  /** 見出し直下の補足文。 */
+  lead?: string | null;
+  toc: readonly TocEntry[];
+  hasMarginalia: boolean;
+  children: ReactNode;
+}
+
+// 同一ファイルのフラットな文字列 const にする理由は AppShell.tsx を参照。
+// 上限が .98 の理由は DetailLayout.tsx を参照。
+const BP_DESKTOP_ONLY = "@media (min-width: 1024px) and (max-width: 1279.98px)";
+
+const styles = stylex.create({
+  // DetailLayout の side 列を置けない 1024-1279px で、目次を本文の前に出す。
+  sideFallback: {
+    display: { default: "none", [BP_DESKTOP_ONLY]: "block" },
+  },
+});
+
+/** Design System の全ページが共有する枠。`/ds` ルートの配下で使う。 */
+export function DsShell({
+  activeSlug,
+  crumb,
+  title,
+  lead,
+  toc,
+  hasMarginalia,
+  children,
+}: DsShellProps) {
+  const tree = useLoaderData({ from: "/ds" });
+  // useMemo の理由は DetailShell.tsx のコメントを参照。
+  const treeSidebar = useMemo(
+    () => <TreeSidebar tree={tree} activeSlug={activeSlug} treeKind="ds" defaultExpandAll />,
+    [tree, activeSlug],
+  );
+  const side = useMemo(() => (hasToc(toc) ? <DetailSideColumn toc={toc} /> : undefined), [toc]);
+  const middleLabel = crumb.middle?.label;
+  const middleTo = crumb.middle?.to;
+  const { current } = crumb;
+  const header = useMemo(
+    () => (
+      <>
+        <Breadcrumb
+          rootLabel="Design System"
+          rootTo="/ds"
+          middle={middleLabel}
+          middleTo={middleTo}
+          current={current}
+        />
+        <PageHeading title={title} lead={lead ?? null} />
+      </>
+    ),
+    [middleLabel, middleTo, current, title, lead],
+  );
+
+  return (
+    <AppShell variant="detail" treeSidebar={treeSidebar}>
+      <DetailLayout hasMarginalia={hasMarginalia} header={header} side={side}>
+        <div {...stylex.props(styles.sideFallback)}>
+          <TocDisclosure entries={toc} />
+        </div>
+        {children}
+      </DetailLayout>
+    </AppShell>
+  );
+}
