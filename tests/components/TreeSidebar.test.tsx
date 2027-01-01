@@ -11,7 +11,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { buildTree } from "@/lib/tree/buildTree.ts";
+import { buildTree, type TreeNode } from "@/lib/tree/buildTree.ts";
 import { TreeSidebar } from "@/components/layout/TreeSidebar.tsx";
 
 const sampleTree = buildTree([
@@ -19,6 +19,32 @@ const sampleTree = buildTree([
   { slug: "react", title: "React Hooks", filePath: "frontend/react.md" },
   { slug: "vue", title: "Vue Patterns", filePath: "frontend/vue.md" },
 ]);
+
+const dsLeaf = (slug: string, title: string, href: string): TreeNode => ({
+  kind: "note",
+  id: `ds:${slug}`,
+  slug,
+  title,
+  path: slug,
+  href,
+});
+
+const dsFolder = (name: string, children: TreeNode[]): TreeNode => ({
+  kind: "folder",
+  id: `folder:${name.toLowerCase()}`,
+  name,
+  path: name.toLowerCase(),
+  children,
+});
+
+const dsTree: TreeNode[] = [
+  dsLeaf("overview", "Overview", "/ds"),
+  dsLeaf("principles", "Principles", "/ds/principles"),
+  dsFolder("Guidelines", [dsLeaf("guidelines/a", "Guide A", "/ds/guidelines/a")]),
+  dsFolder("Components", [dsLeaf("components/Icon", "Icon", "/ds/components/Icon")]),
+];
+
+const rowClass = (title: string) => screen.getByText(title).parentElement!.className;
 
 function renderWithRouter(ui: ReactNode) {
   const rootRoute = createRootRoute({ component: () => <Outlet /> });
@@ -85,5 +111,35 @@ describe("TreeSidebar", () => {
     await user.type(input, "intro");
     await user.click(screen.getByRole("button", { name: /clear/iu }));
     expect(input.value).toBe("");
+  });
+
+  it("href を持つノードはそのリンク先を使い、activeSlug の行を選択表示する", async () => {
+    renderWithRouter(<TreeSidebar tree={dsTree} activeSlug="overview" treeKind="ds" />);
+    await waitFor(() => expect(screen.getByText("Overview")).toBeInTheDocument());
+    expect(screen.getByRole("row", { name: "Overview" })).toHaveAttribute("data-href", "/ds");
+
+    // 選択状態は DOM 属性に現れないため、StyleX のクラスの差で確かめる
+    expect(rowClass("Overview")).not.toBe(rowClass("Principles"));
+    expect(rowClass("Principles")).toBe(rowClass("Guidelines"));
+  });
+
+  it("defaultExpandAll は初期表示で全フォルダを開き、閉じたフォルダは閉じたままにする", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <TreeSidebar tree={dsTree} activeSlug="overview" treeKind="ds" defaultExpandAll />,
+    );
+    await waitFor(() => expect(screen.getByText("Guide A")).toBeInTheDocument());
+    expect(screen.getByText("Icon")).toBeInTheDocument();
+
+    await user.click(screen.getByText("Guidelines"));
+    expect(screen.queryByText("Guide A")).not.toBeInTheDocument();
+    expect(screen.getByText("Icon")).toBeInTheDocument();
+  });
+
+  it("defaultExpandAll がなければ現在地を含まないフォルダは閉じている", async () => {
+    renderWithRouter(<TreeSidebar tree={dsTree} activeSlug="overview" treeKind="ds" />);
+    await waitFor(() => expect(screen.getByText("Overview")).toBeInTheDocument());
+    expect(screen.queryByText("Guide A")).not.toBeInTheDocument();
+    expect(screen.queryByText("Icon")).not.toBeInTheDocument();
   });
 });

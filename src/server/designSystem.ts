@@ -1,8 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { z } from "zod";
+import { DS_COMPONENTS } from "@/lib/designSystem/components.ts";
+import { buildDsTree } from "@/lib/tree/buildDsTree.ts";
+import type { TreeNode } from "@/lib/tree/buildTree.ts";
 import type { CalloutEntry, FootnoteEntry, TocEntry } from "@/types/content.ts";
-import { getSiteDataset, type RenderedDsPage } from "./datasets.ts";
+import { getSiteDataset, type RenderedDsPage, type SiteDataset } from "./datasets.ts";
 
 export interface DsPageDto {
   slug: string;
@@ -26,6 +29,12 @@ export function projectDsPage(page: RenderedDsPage | null | undefined): DsPageDt
     footnotes: page.footnotes,
     callouts: page.callouts,
   };
+}
+
+export function projectDsTree({
+  guidelines,
+}: Pick<SiteDataset["designSystem"], "guidelines">): TreeNode[] {
+  return buildDsTree({ guidelines, components: DS_COMPONENTS });
 }
 
 const staticPageSchema = z.object({ page: z.enum(["index", "principles"]) });
@@ -64,3 +73,7 @@ export const getDsGuidelineListData = createServerFn({ method: "GET" })
       summary: page.frontmatter.summary ?? null,
     }));
   });
+
+export const getDsTreeData = createServerFn({ method: "GET" })
+  .middleware([staticFunctionMiddleware])
+  .handler(async (): Promise<TreeNode[]> => projectDsTree((await getSiteDataset()).designSystem));

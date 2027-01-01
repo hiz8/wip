@@ -5,7 +5,7 @@ export interface FilterTreeResult {
   matchedFolderIds: string[];
 }
 
-function collectFolderIds(nodes: readonly TreeNode[], out: string[]): void {
+export function collectFolderIds(nodes: readonly TreeNode[], out: string[]): void {
   for (const node of nodes) {
     if (node.kind === "folder") {
       out.push(node.id);

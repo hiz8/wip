@@ -7,7 +7,8 @@ import {
   __setSiteDatasetConfigForTests,
   getSiteDataset,
 } from "@/server/datasets.ts";
-import { projectDsPage } from "@/server/designSystem.ts";
+import { projectDsPage, projectDsTree } from "@/server/designSystem.ts";
+import { DS_COMPONENTS } from "@/lib/designSystem/components.ts";
 
 const fixtureVault = resolve(__dirname, "../fixtures/vault");
 
@@ -70,6 +71,23 @@ describe("designSystem (/ds の dataset)", () => {
     expect(projectDsPage(ds.guidelines.find((g) => g.slug === "missing"))).toBeNull();
     expect(projectDsPage(ds.principles)?.summary).toBe("原則の要約");
     expect(projectDsPage(ds.guidelines.find((g) => g.slug === "guideline-a"))?.summary).toBeNull();
+  });
+
+  it("projectDsTree: 下書きを除いたガイドラインと全コンポーネントを Tree に並べる", async () => {
+    const { designSystem: ds } = await loadDataset();
+
+    const outline = projectDsTree(ds).map((n) =>
+      n.kind === "folder"
+        ? [n.name, n.children.map((c) => (c.kind === "note" ? c.title : c.name))]
+        : n.title,
+    );
+    expect(outline).toEqual([
+      "Overview",
+      "Principles",
+      ["Guidelines", ["日本語 ガイドライン", "ガイドライン A"]],
+      "Tokens",
+      ["Components", DS_COMPONENTS.map((c) => c.name)],
+    ]);
   });
 
   it("日本語と空白を含む slug でガイドラインを引ける", async () => {
