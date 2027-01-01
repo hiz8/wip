@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DsProse } from "@/components/designSystem/DsProse.tsx";
 import { DsShell } from "@/components/designSystem/DsShell.tsx";
+import { hasDsMarginalia } from "@/components/designSystem/hasDsMarginalia.ts";
 import { SITE_DESCRIPTION } from "@/lib/config/static.ts";
 import { makeTitle } from "@/lib/seo/title.ts";
 import { DS_TREE_SLUG } from "@/lib/tree/buildDsTree.ts";
@@ -28,7 +29,7 @@ function PrinciplesPage() {
       crumb={CRUMB}
       title={page?.title ?? "Principles"}
       toc={page?.toc ?? NO_TOC}
-      hasMarginalia={page !== null && (page.callouts.length > 0 || page.footnotes.length > 0)}
+      hasMarginalia={hasDsMarginalia(page)}
     >
       <DsProse page={page} />
     </DsShell>

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DsProse } from "@/components/designSystem/DsProse.tsx";
 import { DsShell } from "@/components/designSystem/DsShell.tsx";
+import { hasDsMarginalia } from "@/components/designSystem/hasDsMarginalia.ts";
 import { SITE_DESCRIPTION } from "@/lib/config/static.ts";
 import { makeTitle } from "@/lib/seo/title.ts";
 import { dsGuidelineTreeSlug } from "@/lib/tree/buildDsTree.ts";
@@ -39,7 +40,7 @@ function GuidelinePage() {
       crumb={crumb}
       title={page.title}
       toc={page.toc}
-      hasMarginalia={page.callouts.length > 0 || page.footnotes.length > 0}
+      hasMarginalia={hasDsMarginalia(page)}
     >
       <DsProse page={page} />
     </DsShell>

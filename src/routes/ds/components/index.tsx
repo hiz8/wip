@@ -1,15 +1,43 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/layout/AppShell.tsx";
+import { useMemo } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { DsLinkList, DsLinkListItem } from "@/components/designSystem/DsLinkList.tsx";
+import { DsShell } from "@/components/designSystem/DsShell.tsx";
+import { SITE_DESCRIPTION } from "@/lib/config/static.ts";
+import { DS_COMPONENTS, type DsComponentMeta } from "@/lib/designSystem/components.ts";
+import { makeTitle } from "@/lib/seo/title.ts";
 
-// 型付きの Link とプリレンダーのリンク巡回がルートを要求するための仮ページ
+const CRUMB = { current: "Components" };
+const NO_TOC: never[] = [];
+
 export const Route = createFileRoute("/ds/components/")({
-  component: ComponentsPage,
+  head: () => ({
+    meta: [
+      { title: makeTitle("Components - Design System") },
+      { name: "description", content: SITE_DESCRIPTION },
+    ],
+  }),
+  component: ComponentListPage,
 });
 
-function ComponentsPage() {
+function ComponentListPage() {
   return (
-    <AppShell variant="list">
-      <h1>Components</h1>
-    </AppShell>
+    <DsShell activeSlug={null} crumb={CRUMB} title="Components" toc={NO_TOC} hasMarginalia={false}>
+      <DsLinkList>
+        {DS_COMPONENTS.map((component) => (
+          <ComponentItem key={component.slug} {...component} />
+        ))}
+      </DsLinkList>
+    </DsShell>
+  );
+}
+
+function ComponentItem({ slug, name, summary }: DsComponentMeta) {
+  const params = useMemo(() => ({ slug }), [slug]);
+  return (
+    <DsLinkListItem summary={summary}>
+      <Link to="/ds/components/$slug" params={params}>
+        {name}
+      </Link>
+    </DsLinkListItem>
   );
 }

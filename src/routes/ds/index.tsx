@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { DsLinkList, DsLinkListItem } from "@/components/designSystem/DsLinkList.tsx";
 import { DsProse } from "@/components/designSystem/DsProse.tsx";
 import { DsShell } from "@/components/designSystem/DsShell.tsx";
+import { hasDsMarginalia } from "@/components/designSystem/hasDsMarginalia.ts";
 import { SITE_DESCRIPTION } from "@/lib/config/static.ts";
 import { makeTitle } from "@/lib/seo/title.ts";
 import { DS_TREE_SLUG } from "@/lib/tree/buildDsTree.ts";
@@ -39,7 +40,7 @@ function DesignSystemPage() {
       crumb={CRUMB}
       title={page?.title ?? "Design System"}
       toc={NO_TOC}
-      hasMarginalia={page !== null && (page.callouts.length > 0 || page.footnotes.length > 0)}
+      hasMarginalia={hasDsMarginalia(page)}
     >
       <DsProse page={page} />
       <div {...stylex.props(page !== null && styles.afterProse)}>

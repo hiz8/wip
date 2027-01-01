@@ -40,7 +40,7 @@ const crumb = {
 
 const children = <p>本文の子要素</p>;
 
-function renderShell(toc: readonly TocEntry[]) {
+function renderShell(toc: readonly TocEntry[], indexHeading = false) {
   const rootRoute = createRootRoute({ component: () => <Outlet /> });
   // DsShell が useLoaderData({ from: "/ds" }) で読むため、実ルートと同じ id にする。
   const dsRoute = createRoute({
@@ -60,6 +60,7 @@ function renderShell(toc: readonly TocEntry[]) {
         lead="補足"
         toc={toc}
         hasMarginalia={false}
+        indexHeading={indexHeading}
       >
         {children}
       </DsShell>
@@ -124,5 +125,22 @@ describe("DsShell", () => {
     const links = screen.getAllByRole("link", { name: "節 1" });
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute("href", "#s1");
+  });
+
+  it("indexHeading のときだけ見出しと補足文を検索対象にする", async () => {
+    renderShell([], true);
+    const heading = await screen.findByRole("heading", { level: 1 });
+    expect(heading.closest("[data-pagefind-body]")).not.toBeNull();
+    expect(screen.getByText("補足").closest("[data-pagefind-body]")).not.toBeNull();
+    // パンくずは検索対象にしない
+    expect(
+      screen.getByRole("navigation", { name: "パンくず" }).closest("[data-pagefind-body]"),
+    ).toBeNull();
+  });
+
+  it("indexHeading がなければ見出しを検索対象にしない", async () => {
+    renderShell([]);
+    const heading = await screen.findByRole("heading", { level: 1 });
+    expect(heading.closest("[data-pagefind-body]")).toBeNull();
   });
 });

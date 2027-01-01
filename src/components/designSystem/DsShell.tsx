@@ -23,6 +23,11 @@ interface DsShellProps {
   lead?: string | null;
   toc: readonly TocEntry[];
   hasMarginalia: boolean;
+  /**
+   * 見出しと補足文を Pagefind の索引対象にする。本文が Vault 由来でないページで使う
+   * (data-pagefind-body の外にある要素は索引されないため)。
+   */
+  indexHeading?: boolean;
   children: ReactNode;
 }
 
@@ -45,6 +50,7 @@ export function DsShell({
   lead,
   toc,
   hasMarginalia,
+  indexHeading = false,
   children,
 }: DsShellProps) {
   const tree = useLoaderData({ from: "/ds" });
@@ -67,10 +73,12 @@ export function DsShell({
           middleTo={middleTo}
           current={current}
         />
-        <PageHeading title={title} lead={lead ?? null} />
+        <div data-pagefind-body={indexHeading ? "" : undefined}>
+          <PageHeading title={title} lead={lead ?? null} />
+        </div>
       </>
     ),
-    [middleLabel, middleTo, current, title, lead],
+    [middleLabel, middleTo, current, title, lead, indexHeading],
   );
 
   return (
