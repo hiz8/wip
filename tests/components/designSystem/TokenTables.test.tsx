@@ -10,6 +10,14 @@ import {
   DS_TYPOGRAPHY_TOKENS,
 } from "@/lib/designSystem/tokens.ts";
 
+// 色トークンの行にある見本の下地の値。
+function swatchBases(name: string) {
+  const row = screen.getByRole("rowheader", { name }).closest("tr");
+  return [...(row?.querySelectorAll<HTMLElement>("[data-swatch-base]") ?? [])].map(
+    (swatch) => swatch.dataset["swatchBase"],
+  );
+}
+
 describe("TokenTables", () => {
   it("5 グループを見出し付きで描画する", () => {
     render(<TokenTables />);
@@ -44,6 +52,24 @@ describe("TokenTables", () => {
     ];
     for (const { name } of tokens) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("半透明の色見本は、そのテーマの下地に重ねる", () => {
+    render(<TokenTables />);
+    // ナビ用の色はテーマによらず navBg の上で使う
+    expect(swatchBases("navIcon")).toEqual(["#091581", "#091581"]);
+    expect(swatchBases("hoverBg")).toEqual(["#FBFCFE", "#1B2030"]);
+    expect(swatchBases("textPrimary")).toEqual([]);
+  });
+
+  // 見本文が繰り返し索引に入ると、検索結果が見本文で埋まる。
+  it("見本文は検索対象から外す", () => {
+    render(<TokenTables />);
+    const samples = screen.getAllByText(/あのイーハトーヴォ/u);
+    expect(samples.length).toBeGreaterThan(0);
+    for (const sample of samples) {
+      expect(sample).toHaveAttribute("data-pagefind-ignore");
     }
   });
 });

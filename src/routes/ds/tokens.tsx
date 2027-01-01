@@ -29,6 +29,7 @@ function TokensPage() {
       lead={LEAD}
       toc={TOC}
       hasMarginalia={false}
+      indexHeading
     >
       <TokenTables />
     </DsShell>

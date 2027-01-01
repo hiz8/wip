@@ -9,7 +9,8 @@ import {
   DS_TYPOGRAPHY_TOKENS,
   type DsScaleToken,
 } from "@/lib/designSystem/tokens.ts";
-import { colors, radius, space, typography } from "@/styles/tokens.stylex.ts";
+import { ColorSwatch } from "./ColorSwatch.tsx";
+import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 
 export const TOKEN_SECTIONS = [
   { id: "colors", title: "Colors" },
@@ -29,11 +30,14 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: space.s7,
   },
+  // content.css の [data-content-body] h2 と同じ見た目にする。1.4rem と 1.3 に当たるトークンはない。
   heading: {
     marginBottom: space.s4,
-    fontSize: typography.fontSizeXl,
-    fontWeight: typography.weightSemibold,
-    lineHeight: typography.lineHeightTight,
+    scrollMarginTop: space.s5,
+    fontFamily: typography.fontBrand,
+    fontSize: "1.4rem",
+    fontWeight: typography.weightBold,
+    lineHeight: 1.3,
   },
   table: {
     width: "100%",
@@ -68,15 +72,6 @@ const styles = stylex.create({
   swatches: {
     display: "flex",
     gap: space.s1,
-  },
-  swatch: {
-    width: "1.5rem",
-    height: "1.5rem",
-    flexShrink: 0,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.borderSubtle,
   },
   list: {
     listStyle: "none",
@@ -120,6 +115,10 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderColor: colors.borderStrong,
   },
+  // 正方形でないと radius.circle が楕円になる。
+  squareBox: {
+    width: "3rem",
+  },
   // 影が隣の行の罫線に重ならないよう余白を取る。
   shadowBox: {
     marginBlock: space.s3,
@@ -132,7 +131,6 @@ const styles = stylex.create({
     maxWidth: "100%",
     overflowWrap: "anywhere",
   },
-  background: (value: string) => ({ backgroundColor: value }),
   width: (value: string) => ({ width: value }),
   rounded: (value: string) => ({ borderRadius: value }),
   shadowed: (value: string) => ({ boxShadow: value }),
@@ -151,10 +149,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
       {children}
     </section>
   );
-}
-
-function Swatch({ value }: { value: string }) {
-  return <span aria-hidden="true" {...stylex.props(styles.swatch, styles.background(value))} />;
 }
 
 function ColorTable() {
@@ -181,8 +175,8 @@ function ColorTable() {
           <tr key={name}>
             <td {...stylex.props(styles.cell)}>
               <span {...stylex.props(styles.swatches)}>
-                <Swatch value={light} />
-                <Swatch value={dark} />
+                <ColorSwatch name={name} value={light} theme="light" />
+                <ColorSwatch name={name} value={dark} theme="dark" />
               </span>
             </td>
             <th scope="row" {...stylex.props(styles.cell, styles.rowHeading, styles.code)}>
@@ -227,7 +221,8 @@ const spaceSample = ({ value }: DsScaleToken) => (
   <div aria-hidden="true" {...stylex.props(styles.bar, styles.width(value))} />
 );
 
-const radiusSample = ({ value }: DsScaleToken) => boxSample(styles.rounded(value));
+const radiusSample = ({ value }: DsScaleToken) =>
+  boxSample([styles.squareBox, styles.rounded(value)]);
 
 const shadowSample = ({ value }: DsScaleToken) =>
   boxSample([styles.shadowBox, styles.shadowed(value)]);
@@ -245,7 +240,7 @@ function typographySample(token: DsScaleToken) {
   const style = typographyStyle(token);
   if (style === null) return null;
   return (
-    <p aria-hidden="true" {...stylex.props(styles.text, style)}>
+    <p aria-hidden="true" data-pagefind-ignore {...stylex.props(styles.text, style)}>
       {SAMPLE_TEXT}
       {/* 行間は 2 行以上ないと見比べられない。 */}
       {token.name.startsWith("lineHeight") ? (
