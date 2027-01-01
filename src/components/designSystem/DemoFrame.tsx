@@ -34,7 +34,7 @@ const styles = stylex.create({
 export function DemoFrame({ title, children }: DemoFrameProps) {
   return (
     <section {...stylex.props(styles.section)}>
-      <h3 {...stylex.props(styles.title)}>{title}</h3>
+      <h2 {...stylex.props(styles.title)}>{title}</h2>
       {/* 見本の中のラベルが検索結果に混ざらないようにする */}
       <div data-pagefind-ignore {...stylex.props(styles.frame)}>
         {children}

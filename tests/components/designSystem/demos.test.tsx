@@ -50,7 +50,7 @@ describe("DS_COMPONENT_DEMOS", () => {
     // 中身のない枠は見本になっていない
     expect(document.querySelector("[data-pagefind-ignore]:empty")).toBeNull();
     for (const demo of DS_COMPONENT_DEMOS[slug] ?? []) {
-      expect(screen.getByRole("heading", { level: 3, name: demo.title })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 2, name: demo.title })).toBeInTheDocument();
     }
   });
 
@@ -68,6 +68,15 @@ describe("DS_COMPONENT_DEMOS", () => {
     renderDemos("ThemeToggle");
     // 下地がないと、ライトテーマでは白いアイコンが地色に溶けて見えない
     expect(screen.getByRole("button").closest('[data-demo-surface="nav"]')).not.toBeNull();
+  });
+
+  it("Icon の種類デモは種類名をテキストとして表示する", () => {
+    renderDemos("Icon");
+    for (const type of ["home", "notebook", "notes", "book", "blog", "works", "github", "global"]) {
+      expect(screen.getByText(type, { exact: true })).toBeInTheDocument();
+    }
+    // 名前はテキストで読めるため、アイコンは装飾にする
+    expect(screen.queryByRole("img", { name: "notebook" })).toBeNull();
   });
 
   it("DemoFrame はデモ領域を検索対象から外す", () => {

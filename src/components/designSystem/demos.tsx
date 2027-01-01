@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconType } from "@/components/common/Icon.tsx";
 import { ThemeToggle } from "@/components/common/ThemeToggle.tsx";
 import { Tooltip } from "@/components/common/Tooltip.tsx";
-import { colors, radius, space } from "@/styles/tokens.stylex.ts";
+import { colors, radius, space, typography } from "@/styles/tokens.stylex.ts";
 
 export interface DsDemo {
   title: string;
@@ -24,6 +24,17 @@ const ICON_TYPES: readonly IconType[] = [
 const ICON_SIZES = [16, 20, 28] as const;
 
 const styles = stylex.create({
+  iconItem: {
+    display: "inline-flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: space.s2,
+  },
+  iconName: {
+    fontFamily: typography.fontMono,
+    fontSize: typography.fontSizeXs,
+    color: colors.textSecondary,
+  },
   // Tooltip.stories.tsx のトリガーと同じ見た目にする。
   trigger: {
     display: "inline-flex",
@@ -51,7 +62,14 @@ export const DS_COMPONENT_DEMOS: Readonly<Record<string, readonly DsDemo[]>> = {
   Icon: [
     {
       title: "種類",
-      render: () => ICON_TYPES.map((type) => <Icon key={type} type={type} label={type} />),
+      // 名前をテキストで添えるため、アイコンは装飾にして重複して読み上げないようにする。
+      render: () =>
+        ICON_TYPES.map((type) => (
+          <span key={type} {...stylex.props(styles.iconItem)}>
+            <Icon type={type} />
+            <span {...stylex.props(styles.iconName)}>{type}</span>
+          </span>
+        )),
     },
     {
       title: "サイズ",
