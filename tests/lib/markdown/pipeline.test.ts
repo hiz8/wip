@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { collectNotes } from "@/lib/content/index.ts";
 import { renderNotes } from "@/lib/markdown/index.ts";
+import { renderContentDrafts } from "@/lib/markdown/pipeline.ts";
+import { buildContentIndex, type ContentIndex } from "@/lib/linkgraph/resolve.ts";
 import { BuildError } from "@/lib/content/errors.ts";
+import type { ContentItem, DsKind } from "@/types/content.ts";
 import { makeConfig } from "../../helpers/makeConfig.ts";
 
 describe("renderNotes (integration)", () => {
@@ -106,5 +109,106 @@ describe("renderNotes (integration)", () => {
     await expect(
       renderNotes(items, makeConfig("vault-markdown-self-embed")),
     ).rejects.toBeInstanceOf(BuildError);
+  }, 30_000);
+});
+
+describe("renderContentDrafts (Design System)", () => {
+  const config = makeConfig("vault-markdown");
+
+  function noteItem(slug: string, body = ""): ContentItem {
+    return {
+      type: "notes",
+      slug,
+      filePath: `${slug}.md`,
+      absolutePath: `${config.content.vaultRoot}/${slug}.md`,
+      frontmatter: {},
+      body,
+    };
+  }
+
+  function dsItem(slug: string, dsKind: DsKind, body = ""): ContentItem {
+    const filePath = `DesignSystem/${dsKind}/${slug}.md`;
+    return {
+      type: "ds",
+      dsKind,
+      slug,
+      filePath,
+      absolutePath: `${config.content.vaultRoot}/${filePath}`,
+      frontmatter: {},
+      body,
+    };
+  }
+
+  function fixture(bodies: Partial<Record<"noteA" | "g1" | "same" | "principles", string>>) {
+    const notes = [noteItem("note-a", bodies.noteA), noteItem("same", "NOTE-SAME-BODY")];
+    const ds = [
+      dsItem("g1", "guidelines", bodies.g1),
+      dsItem("same", "guidelines", bodies.same ?? "DS-SAME-BODY"),
+      dsItem("principles", "principles", bodies.principles),
+    ];
+    return {
+      notes,
+      ds,
+      notesIndex: buildContentIndex(notes),
+      dsIndex: buildContentIndex([...notes, ...ds]),
+    };
+  }
+
+  function render(items: ContentItem[], index: ContentIndex) {
+    return renderContentDrafts({ items, config, index, pickTitle: () => "" });
+  }
+
+  it("ds 本文からは Notes と ds の両方へリンクできる", async () => {
+    const { ds, dsIndex } = fixture({ g1: "[[note-a]] [[principles]] [[DesignSystem/same]]" });
+    const [g1] = await render(ds, dsIndex);
+    expect(g1!.html).toContain('href="/notes/note-a"');
+    expect(g1!.html).toContain('href="/ds/principles"');
+    expect(g1!.html).toContain('href="/ds/guidelines/same"');
+    expect(g1!.dsKind).toBe("guidelines");
+  }, 30_000);
+
+  it("ds 本文から同名の Note と衝突する名前を接頭辞なしで指すとエラー", async () => {
+    const { ds, dsIndex } = fixture({ g1: "[[same]]" });
+    await expect(render(ds, dsIndex)).rejects.toThrow(BuildError);
+  }, 30_000);
+
+  it("Notes 本文から ds ページへの wiki-link はテキストになり、同名 Note は従来どおり解決される", async () => {
+    const { notes, notesIndex } = fixture({ noteA: "[[g1]] [[same]]" });
+    const [noteA] = await render(notes, notesIndex);
+    expect(noteA!.html).not.toContain("/ds/");
+    expect(noteA!.html).toContain("g1");
+    expect(noteA!.html).toContain('href="/notes/same"');
+    expect("dsKind" in noteA!).toBe(false);
+  }, 30_000);
+
+  it("索引にない (非公開の) ds ページへのリンクはテキストになる", async () => {
+    const { ds, dsIndex } = fixture({ g1: "[[ds-draft]]" });
+    const [g1] = await render(ds, dsIndex);
+    expect(g1!.html).toContain("ds-draft");
+    expect(g1!.html).not.toContain("<a ");
+  }, 30_000);
+
+  it("種別をまたぐ Embed は、同じ slug の ds ページがあっても本文を展開せずテキストになる", async () => {
+    const { ds, dsIndex } = fixture({ g1: "![[Notes/same]]" });
+    const [g1] = await render(ds, dsIndex);
+    expect(g1!.html).toBe("<p>Notes/same</p>");
+  }, 30_000);
+
+  it("同じ slug の Note と ds ページがあっても、Embed は解決先の種別の本文だけを使う", async () => {
+    const { notes, ds, dsIndex } = fixture({ g1: "![[Notes/same]]", same: "![[Notes/same]]" });
+    // 本番は種別を混ぜた items を渡さない。本文のキーが種別込みであることを見るために混ぜる
+    // ds 側の same が Note の same を Embed しても自己 Embed にはならない
+    const drafts = await render([...notes, ...ds], dsIndex);
+    const g1 = drafts.find((d) => d.slug === "g1")!;
+    expect(g1.html).toContain("NOTE-SAME-BODY");
+    expect(g1.html).toContain('href="/notes/same"');
+    expect(g1.html).not.toContain("/ds/guidelines/same");
+  }, 30_000);
+
+  it("ds 同士の Embed は本文を展開し、Source リンクは ds の URL になる", async () => {
+    const { ds, dsIndex } = fixture({ g1: "![[principles]]", principles: "PRINCIPLES-BODY" });
+    const [g1] = await render(ds, dsIndex);
+    expect(g1!.html).toContain("PRINCIPLES-BODY");
+    expect(g1!.html).toContain('href="/ds/principles"');
   }, 30_000);
 });

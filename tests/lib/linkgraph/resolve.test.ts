@@ -4,6 +4,8 @@ import { BuildError } from "@/lib/content/errors.ts";
 import type {
   BooksFrontmatter,
   ContentItem,
+  DsFrontmatter,
+  DsKind,
   GlossaryFrontmatter,
   NotesFrontmatter,
 } from "@/types/content.ts";
@@ -19,6 +21,18 @@ function note(slug: string, filePath = `${slug}.md`): ContentItem<NotesFrontmatt
       updated: "2025-01-01T00:00:00+09:00",
       status: "published",
     },
+    body: "",
+  };
+}
+
+function dsItem(slug: string, dsKind: DsKind): ContentItem<DsFrontmatter> {
+  return {
+    type: "ds",
+    dsKind,
+    slug,
+    filePath: `DesignSystem/${dsKind}/${slug}.md`,
+    absolutePath: `/vault/DesignSystem/${dsKind}/${slug}.md`,
+    frontmatter: {},
     body: "",
   };
 }
@@ -185,7 +199,7 @@ describe("resolveLinkTarget (cross-type)", () => {
     ).toThrow(BuildError);
   });
 
-  it("BuildError メッセージが 3 種類の type prefix を提案する", () => {
+  it("BuildError メッセージは候補にある種別の type prefix だけを提案する", () => {
     const items = [note("dup"), glossary("dup-glossary", { aliases: ["dup"] })];
     const index = buildContentIndex(items);
     try {
@@ -196,7 +210,18 @@ describe("resolveLinkTarget (cross-type)", () => {
       const msg = (err as BuildError).message;
       expect(msg).toContain("[[Notes/dup]]");
       expect(msg).toContain("[[Glossary/dup]]");
-      expect(msg).toContain("[[Books/dup]]");
+      expect(msg).not.toContain("[[Books/");
+      expect(msg).not.toContain("[[DesignSystem/");
     }
+  });
+
+  it("DesignSystem/ 接頭辞で ds を直接指せる", () => {
+    const index = buildContentIndex([note("same"), dsItem("same", "guidelines")]);
+    expect(
+      resolveLinkTarget(index, { fromFilePath: "x.md", rawTarget: "DesignSystem/same" })?.type,
+    ).toBe("ds");
+    expect(() => resolveLinkTarget(index, { fromFilePath: "x.md", rawTarget: "same" })).toThrow(
+      /DesignSystem\/same/u,
+    );
   });
 });

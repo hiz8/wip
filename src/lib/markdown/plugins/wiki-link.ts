@@ -1,6 +1,7 @@
 import type { Parent, PhrasingContent, Root, RootContent, Text } from "mdast";
 import type { ContentIndex } from "@/lib/linkgraph/resolve.ts";
 import { resolveLinkTarget } from "@/lib/linkgraph/resolve.ts";
+import { contentItemUrl } from "@/lib/linkgraph/url.ts";
 import type { OutgoingLink } from "@/types/content.ts";
 
 const WIKI_LINK_RE = /!?\[\[([^\]\n|]+)(?:\|([^\]\n]+))?\]\]/gu;
@@ -69,7 +70,7 @@ function makeWikiLinkNode(
 
   return {
     type: "link",
-    url: `/${resolved.type}/${resolved.item.slug}`,
+    url: contentItemUrl(resolved.item),
     title: null,
     children: [{ type: "text", value: display }],
   };

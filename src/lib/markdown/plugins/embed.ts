@@ -4,7 +4,8 @@ import { BuildError } from "@/lib/content/errors.ts";
 import { pickContentTitle } from "@/lib/content/title.ts";
 import type { ContentIndex } from "@/lib/linkgraph/resolve.ts";
 import { resolveLinkTarget } from "@/lib/linkgraph/resolve.ts";
-import type { OutgoingLink } from "@/types/content.ts";
+import { contentItemUrl } from "@/lib/linkgraph/url.ts";
+import type { ContentType, OutgoingLink } from "@/types/content.ts";
 import { isImagePath } from "./image-util.ts";
 import { rewriteTextNodes } from "./wiki-link.ts";
 
@@ -13,8 +14,10 @@ const BLOCK_EMBED_RE = /^!\[\[([^\]\n|]+)(?:\|([^\]\n]+))?\]\]$/u;
 export interface EmbedContext {
   index: ContentIndex;
   fromFilePath: string;
+  fromType: ContentType;
   fromSlug: string;
   outgoing: OutgoingLink[];
+  // キーは `${type}/${slug}`。slug は種別をまたいで重複しうる
   parsedBodies: Map<string, Root>;
 }
 
@@ -77,7 +80,7 @@ function expandEmbed(
     ];
   }
 
-  if (resolved.item.slug === ctx.fromSlug) {
+  if (resolved.type === ctx.fromType && resolved.item.slug === ctx.fromSlug) {
     throw new BuildError({
       category: "link-resolution",
       filePath: ctx.fromFilePath,
@@ -92,7 +95,7 @@ function expandEmbed(
     embedded: true,
   });
 
-  const body = ctx.parsedBodies.get(resolved.item.slug);
+  const body = ctx.parsedBodies.get(`${resolved.type}/${resolved.item.slug}`);
   if (!body) {
     return [
       {
@@ -108,7 +111,7 @@ function expandEmbed(
 
   const sourceLink: Link = {
     type: "link",
-    url: `/${resolved.type}/${resolved.item.slug}`,
+    url: contentItemUrl(resolved.item),
     title: null,
     children: [
       {
