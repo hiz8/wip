@@ -21,7 +21,7 @@ describe("parseMarkdownFile", () => {
   });
 
   it("frontmatter なしのファイルでも空オブジェクトとして扱う", async () => {
-    const parsed = await parseMarkdownFile(resolve(vaultRoot, "_site/home.md"), vaultRoot);
+    const parsed = await parseMarkdownFile(resolve(vaultRoot, "_site/about.md"), vaultRoot);
     expect(parsed.rawFrontmatter).toEqual({});
     expect(parsed.body.length).toBeGreaterThan(0);
   });

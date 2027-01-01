@@ -219,7 +219,13 @@ font-family の実値は `src/styles/font-vars.css` の `--font-{sans|mono|serif
 5. **Links** (外部リンク)
    - `site.config.ts` で定義された SNS / GitHub 等へのリンク
 
-自己紹介とサイトの説明はトップページに置かず、今後追加する `/about` で扱う。
+自己紹介とサイトの説明はトップページに置かず、`/about` で扱う。
+
+### About (`/about`) / Now (`/now`)
+
+- 見出しと、Vault の `_site/about.md` / `_site/now.md` の本文だけを表示する。ツリー、目次、バックリンクは載せない
+- 本文の幅と Marginalia の配置は詳細ページと同じ
+- ナビではドットメニューの中に置く
 
 ### 一覧ページ共通
 

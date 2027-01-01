@@ -96,10 +96,8 @@ export default defineConfig({
 
   // サイト固有コンテンツ (ハイブリッド方式)
   pages: {
-    home: {
-      introMarkdown: "_site/home.md", // 自己紹介本文の Markdown
-      aboutMarkdown: "_site/about.md", // サイト説明本文の Markdown
-    },
+    about: "_site/about.md", // /about の本文
+    now: "_site/now.md", // /now の本文
   },
 
   // ビルド設定

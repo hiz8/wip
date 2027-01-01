@@ -45,10 +45,8 @@ export default defineConfig({
     },
   },
   pages: {
-    home: {
-      introMarkdown: "_site/home.md",
-      aboutMarkdown: "_site/about.md",
-    },
+    about: "_site/about.md",
+    now: "_site/now.md",
   },
   build: {
     outDir: "dist",

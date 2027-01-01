@@ -7,12 +7,15 @@ import type {
   RenderedBlogArticle,
   RenderedBook,
   RenderedGlossaryTerm,
+  RenderedItem,
   RenderedNote,
 } from "@/types/content.ts";
+import type { PagesConfig } from "@/types/config.ts";
 import type { SiteConfigParsed } from "@/lib/config/schema.ts";
 import { resolveConfig } from "@/lib/config/index.ts";
 import { collectBlog, collectBooks, collectGlossary, collectNotes } from "@/lib/content/index.ts";
 import { parseMarkdownFile } from "@/lib/content/parse.ts";
+import { validateSitePageFrontmatter } from "@/lib/content/validate.ts";
 import {
   pickBooksTitle,
   pickGlossaryTitle,
@@ -39,6 +42,9 @@ import {
   type FuriganaGroup,
 } from "@/lib/glossary/groupByFurigana.ts";
 
+/** サイト固有ページ (`/about`、`/now`) の本文。 */
+export type SitePage = Pick<RenderedItem, "html" | "footnotes" | "callouts" | "images">;
+
 export interface SiteDataset {
   notes: RenderedNote[];
   glossary: RenderedGlossaryTerm[];
@@ -53,13 +59,8 @@ export interface SiteDataset {
   };
   imageMapping: readonly ImageMappingEntry[];
   coverBySlug: ReadonlyMap<string, string>;
-  // サイト固有の本文 (`_site/home.md` / `_site/about.md`)。現在はどのページにも表示せず、
-  // 今後追加する /about で使う。Notes 収集の対象外なので直接読み込み、コンテンツグラフ
-  // index 込みでフル解決する。ファイル不在時は null。
-  siteContent: {
-    introHtml: string | null;
-    aboutHtml: string | null;
-  };
+  // Notes 収集の対象外である `_site/` から直接読み込む。ファイル不在・非公開なら null。
+  sitePages: Record<keyof PagesConfig, SitePage | null>;
 }
 
 let cached: Promise<SiteDataset> | null = null;
@@ -81,9 +82,9 @@ async function build(): Promise<SiteDataset> {
   const index = buildContentIndex(allItems);
 
   // `_site` の本文も同じ index でレンダリングし、wiki-link / embed をフル解決する。
-  const [introHtml, aboutHtml] = await Promise.all([
-    renderSiteMarkdown(config, index, config.pages?.home?.introMarkdown),
-    renderSiteMarkdown(config, index, config.pages?.home?.aboutMarkdown),
+  const [about, now] = await Promise.all([
+    renderSitePage(config, index, config.pages?.about),
+    renderSitePage(config, index, config.pages?.now),
   ]);
 
   const notesDrafts = await renderContentDrafts({
@@ -121,6 +122,7 @@ async function build(): Promise<SiteDataset> {
     glossary,
     books,
     blog,
+    [about, now].filter((page) => page !== null),
     config.content.vaultRoot,
   );
 
@@ -150,37 +152,43 @@ async function build(): Promise<SiteDataset> {
     },
     imageMapping,
     coverBySlug,
-    siteContent: { introHtml, aboutHtml },
+    sitePages: {
+      about: about && rewriteHtml(about),
+      now: now && rewriteHtml(now),
+    },
   };
 }
 
-// `_site/home.md` / `_site/about.md` を 1 ファイルだけ Markdown→HTML へ変換する。
 // `index` は collection 全体から構築済みのものを渡すことで、本文中の wiki-link /
-// embed が公開コンテンツへ解決される。relPath 未指定・ファイル不在では null。
-async function renderSiteMarkdown(
+// embed が公開コンテンツへ解決される。
+async function renderSitePage(
   config: SiteConfigParsed,
   index: ContentIndex,
   relPath: string | undefined,
-): Promise<string | null> {
+): Promise<SitePage | null> {
   if (relPath === undefined || relPath === "") return null;
   const absolutePath = resolve(config.content.vaultRoot, relPath);
   if (!existsSync(absolutePath)) return null;
   const parsed = await parseMarkdownFile(absolutePath, config.content.vaultRoot);
+  const frontmatter = validateSitePageFrontmatter(parsed.rawFrontmatter, parsed.filePath);
+  if (frontmatter.status !== "published") return null;
   const item: ContentItem<BaseFrontmatter> = {
     type: "notes",
     slug: relPath,
     filePath: parsed.filePath,
     absolutePath: parsed.absolutePath,
-    frontmatter: {},
+    frontmatter,
     body: parsed.body,
   };
-  const drafts = await renderContentDrafts<BaseFrontmatter>({
+  const [draft] = await renderContentDrafts<BaseFrontmatter>({
     items: [item],
     config,
     index,
     pickTitle: () => "",
   });
-  return drafts[0]?.html ?? null;
+  if (draft === undefined) return null;
+  const { html, footnotes, callouts, images } = draft;
+  return { html, footnotes, callouts, images };
 }
 
 function computeImageArtifacts(
@@ -188,6 +196,7 @@ function computeImageArtifacts(
   glossary: readonly RenderedGlossaryTerm[],
   books: readonly RenderedBook[],
   blog: readonly RenderedBlogArticle[],
+  sitePages: readonly SitePage[],
   vaultRoot: string,
 ): { imageMapping: readonly ImageMappingEntry[]; coverBySlug: ReadonlyMap<string, string> } {
   const refs: ImageRef[] = [];
@@ -195,6 +204,7 @@ function computeImageArtifacts(
   for (const item of glossary) refs.push(...item.images);
   for (const item of books) refs.push(...item.images);
   for (const item of blog) refs.push(...item.images);
+  for (const page of sitePages) refs.push(...page.images);
 
   const bookCoverRefs: Array<{ slug: string; ref: ImageRef }> = [];
   for (const book of books) {

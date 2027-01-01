@@ -47,11 +47,10 @@ export interface ContentConfig {
   blog: BlogContentConfig;
 }
 
+/** サイト固有ページの本文 Markdown。`content.vaultRoot` からの相対パス。 */
 export interface PagesConfig {
-  home?: {
-    introMarkdown?: string;
-    aboutMarkdown?: string;
-  };
+  about?: string;
+  now?: string;
 }
 
 export interface BuildConfig {

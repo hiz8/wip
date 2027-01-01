@@ -55,12 +55,8 @@ const contentSchema = z.object({
 
 const pagesSchema = z
   .object({
-    home: z
-      .object({
-        introMarkdown: z.string().optional(),
-        aboutMarkdown: z.string().optional(),
-      })
-      .optional(),
+    about: z.string().optional(),
+    now: z.string().optional(),
   })
   .optional();
 
