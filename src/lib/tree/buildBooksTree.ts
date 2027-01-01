@@ -1,8 +1,9 @@
 import type { RenderedBook } from "@/types/content.ts";
 import type { TreeNode, TreeNoteNode } from "./buildTree.ts";
 
+// 一覧 (pubYear 降順) と違い、ツリーには発行年が出ないため書名順に並べる。
 export function buildBooksTree(items: readonly RenderedBook[]): TreeNode[] {
-  const sorted = items.toSorted(compareBooks);
+  const sorted = items.toSorted((a, b) => a.title.localeCompare(b.title, "ja"));
   return sorted.map((item): TreeNoteNode => ({
     kind: "note",
     id: `books:${item.slug}`,
@@ -10,15 +11,4 @@ export function buildBooksTree(items: readonly RenderedBook[]): TreeNode[] {
     title: item.title || item.slug,
     path: `books/${item.slug}`,
   }));
-}
-
-function compareBooks(a: RenderedBook, b: RenderedBook): number {
-  const ay = a.frontmatter.pubYear;
-  const by = b.frontmatter.pubYear;
-  if (ay !== by) {
-    if (ay === undefined) return 1;
-    if (by === undefined) return -1;
-    return by - ay;
-  }
-  return a.title.localeCompare(b.title, "ja");
 }
