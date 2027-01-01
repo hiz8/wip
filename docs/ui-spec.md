@@ -207,7 +207,7 @@ font-family の実値は `src/styles/font-vars.css` の `--font-{sans|mono|serif
    - ライトモードでは、空を飛行機雲がおよそ 1 分半おきに約 15 秒かけて横切り、その後 1 分ほどかけて古い側から薄れて消える。向きの異なる 2 本を交互に出し、位置・角度・太さ・周期はページを開くたびに変わる。`prefers-reduced-motion: reduce` では表示しない
    - ダークモードでは飛行機雲を表示せず、夜空の星の半数が、それぞれ 30〜60 秒に 1 度だけ瞬く。`prefers-reduced-motion: reduce` では瞬かせず、星だけを表示する
 2. **Recent** (最近更新されたコンテンツ)
-   - Notes / Glossary / Books / Blog 横断、`status: published` のもののみ
+   - Notes / Glossary / Books / Blog 横断、公開状態のもののみ
    - `updated` 降順、上位 5 件
    - 各項目にコンテンツタイプ名と更新日を表示
 3. **Categories** (コンテンツタイプ別の入り口)

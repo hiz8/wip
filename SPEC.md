@@ -91,7 +91,9 @@ Blog のページ構成・ページネーション・タグ集合 URL の詳細�
 
 ## 公開制御
 
-各コンテンツの frontmatter `status` フィールド (任意) によって制御する。
+各コンテンツの frontmatter `draft` フィールド (`true` で非公開) によって制御する。従来の `status` フィールドも使用できる。詳細は `docs/content-spec.md` を参照。
+
+`status` の値:
 
 - `published` (デフォルト) — 公開
 - `draft` — 非公開

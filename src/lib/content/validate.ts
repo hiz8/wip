@@ -88,11 +88,36 @@ function stripNulls(raw: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+// Obsidian のチェックボックスで切り替える `draft` を、内部で使う `status` に変換する。
+// 下書きを誤って公開しないよう、真偽値以外 (未設定のチェックボックスは null になる) と
+// `status` との併記は、公開とみなさずエラーにする。
+function resolveDraft(raw: Record<string, unknown>, filePath: string): Record<string, unknown> {
+  if (!("draft" in raw)) return raw;
+  const { draft, ...rest } = raw;
+  if (typeof draft !== "boolean") {
+    throw new BuildError({
+      category: "invalid-frontmatter",
+      filePath,
+      field: "draft",
+      message: "draft は true (非公開) または false (公開) で指定してください",
+    });
+  }
+  if ("status" in raw) {
+    throw new BuildError({
+      category: "invalid-frontmatter",
+      filePath,
+      field: "draft",
+      message: "draft と status は併記できません。どちらか一方を削除してください",
+    });
+  }
+  return { ...rest, status: draft ? "draft" : "published" };
+}
+
 export function validateNotesFrontmatter(
   raw: Record<string, unknown>,
   filePath: string,
 ): NotesFrontmatter {
-  const parsed = notesFrontmatterSchema.safeParse(stripNulls(raw));
+  const parsed = notesFrontmatterSchema.safeParse(stripNulls(resolveDraft(raw, filePath)));
   if (!parsed.success) {
     throw frontmatterError(parsed.error, filePath);
   }
@@ -103,7 +128,7 @@ export function validateGlossaryFrontmatter(
   raw: Record<string, unknown>,
   filePath: string,
 ): GlossaryFrontmatter {
-  const parsed = glossaryFrontmatterSchema.safeParse(stripNulls(raw));
+  const parsed = glossaryFrontmatterSchema.safeParse(stripNulls(resolveDraft(raw, filePath)));
   if (!parsed.success) {
     throw frontmatterError(parsed.error, filePath);
   }
@@ -114,7 +139,7 @@ export function validateBooksFrontmatter(
   raw: Record<string, unknown>,
   filePath: string,
 ): BooksFrontmatter {
-  const parsed = booksFrontmatterSchema.safeParse(stripNulls(raw));
+  const parsed = booksFrontmatterSchema.safeParse(stripNulls(resolveDraft(raw, filePath)));
   if (!parsed.success) {
     throw frontmatterError(parsed.error, filePath);
   }
@@ -146,7 +171,7 @@ export function validateBlogFrontmatter(
     });
   }
 
-  const parsed = blogFrontmatterSchema.safeParse(stripNulls(raw));
+  const parsed = blogFrontmatterSchema.safeParse(stripNulls(resolveDraft(raw, filePath)));
   if (!parsed.success) throw frontmatterError(parsed.error, filePath);
 
   for (const token of parsed.data.tags) {

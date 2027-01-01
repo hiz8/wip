@@ -1404,6 +1404,19 @@ Notes / Glossary / Books のタグページ上部にあった独自の戻るリ�
 - 書名の比較は Notes のツリーと同じ `localeCompare(…, "ja")`。漢字で始まる書名は読みの順にならず、かなの後ろに並ぶ。読みの順にするには Books の frontmatter にふりがなの追加が必要
 - パンくずは `TreeDrawerTrigger` を含むため、狭い画面のタグページでもツリーを開けるようになった
 
+## 公開状態を `draft` チェックボックスで切り替え ✅ (2027-01-01)
+
+Obsidian の標準機能だけで公開と非公開をクリックで切り替えられるよう、frontmatter に真偽値の `draft` を追加した。仕様は `docs/content-spec.md` の「frontmatter スキーマ」を参照。
+
+### 主要ファイル
+
+- `src/lib/content/validate.ts` — `resolveDraft` が検証前に `draft` を `status` へ変換する。以降の処理は `status` だけを扱う
+
+### 設計判断
+
+- 既存ファイルを一括変換せずに済むよう、`status` も引き続き受け付ける
+- 値なしの `draft` や `status` との併記は、下書きの誤公開を防ぐため、公開とみなさずビルドエラーにする
+
 ## ログ更新ルール
 
 - フェーズ完了時にこのファイルを更新する (達成範囲・公開 API・主要ファイル・設計判断)
