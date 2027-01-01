@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { TOKEN_SECTIONS, TokenTables } from "@/components/designSystem/TokenTables.tsx";
+import {
+  DS_COLOR_TOKENS,
+  DS_RADIUS_TOKENS,
+  DS_SHADOW_TOKENS,
+  DS_SPACE_TOKENS,
+  DS_TYPOGRAPHY_TOKENS,
+} from "@/lib/designSystem/tokens.ts";
+
+describe("TokenTables", () => {
+  it("5 グループを見出し付きで描画する", () => {
+    render(<TokenTables />);
+    for (const { id, title } of TOKEN_SECTIONS) {
+      expect(screen.getByRole("heading", { level: 2, name: title })).toHaveAttribute("id", id);
+    }
+  });
+
+  it("色は light と dark の値を併記する", () => {
+    render(<TokenTables />);
+    const row = screen.getByRole("row", { name: /textPrimary/u });
+    expect(within(row).getByText("#1C274C")).toBeInTheDocument();
+    expect(within(row).getByText("#E8EAF1")).toBeInTheDocument();
+  });
+
+  it("全トークンの名前を表示する", () => {
+    render(<TokenTables />);
+    const tokens = [
+      ...DS_COLOR_TOKENS,
+      ...DS_SPACE_TOKENS,
+      ...DS_RADIUS_TOKENS,
+      ...DS_TYPOGRAPHY_TOKENS,
+      ...DS_SHADOW_TOKENS,
+    ];
+    for (const { name } of tokens) {
+      expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+    }
+  });
+});

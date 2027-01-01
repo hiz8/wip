@@ -1,15 +1,36 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/layout/AppShell.tsx";
+import { DsShell } from "@/components/designSystem/DsShell.tsx";
+import { TOKEN_SECTIONS, TokenTables } from "@/components/designSystem/TokenTables.tsx";
+import { makeTitle } from "@/lib/seo/title.ts";
+import { DS_TREE_SLUG } from "@/lib/tree/buildDsTree.ts";
+import type { TocEntry } from "@/types/content.ts";
 
-// 型付きの Link とプリレンダーのリンク巡回がルートを要求するための仮ページ
+const CRUMB = { current: "Tokens" };
+const LEAD = "サイト全体で使うデザイントークン。";
+const TOC: readonly TocEntry[] = TOKEN_SECTIONS.map(({ id, title }) => ({
+  depth: 2,
+  id,
+  text: title,
+}));
+
 export const Route = createFileRoute("/ds/tokens")({
+  head: () => ({
+    meta: [{ title: makeTitle("Tokens - Design System") }, { name: "description", content: LEAD }],
+  }),
   component: TokensPage,
 });
 
 function TokensPage() {
   return (
-    <AppShell variant="list">
-      <h1>Tokens</h1>
-    </AppShell>
+    <DsShell
+      activeSlug={DS_TREE_SLUG.tokens}
+      crumb={CRUMB}
+      title="Tokens"
+      lead={LEAD}
+      toc={TOC}
+      hasMarginalia={false}
+    >
+      <TokenTables />
+    </DsShell>
   );
 }
