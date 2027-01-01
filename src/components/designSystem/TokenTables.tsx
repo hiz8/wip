@@ -144,7 +144,7 @@ const styles = stylex.create({
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section>
+    <section data-heading-id={id}>
       <h2 id={id} {...stylex.props(styles.heading)}>
         {title}
       </h2>

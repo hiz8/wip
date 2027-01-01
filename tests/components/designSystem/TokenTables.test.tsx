@@ -18,6 +18,14 @@ describe("TokenTables", () => {
     }
   });
 
+  // 目次の現在地表示は data-heading-id を持つ section を監視する (useTocActive)。
+  it("各グループを目次が追跡できる section にする", () => {
+    const { container } = render(<TokenTables />);
+    for (const { id } of TOKEN_SECTIONS) {
+      expect(container.querySelector(`section[data-heading-id="${id}"] > h2#${id}`)).not.toBeNull();
+    }
+  });
+
   it("色は light と dark の値を併記する", () => {
     render(<TokenTables />);
     const row = screen.getByRole("row", { name: /textPrimary/u });
