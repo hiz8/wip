@@ -12,6 +12,8 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 | Glossary         | `Glossary/`  | フラット (サブフォルダなし)                          |
 | Books            | `Books/`     | フラット、ファイル名は ISBN                          |
 
+Design System (`/ds`) の本文は `DesignSystem/` に置く。フォルダ構成と frontmatter は `docs/ds-spec.md` を参照。
+
 ## frontmatter スキーマ
 
 すべてのコンテンツは、公開状態を `draft` または `status` で指定する。

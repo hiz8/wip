@@ -112,10 +112,11 @@ npm run fmt
 
 ### コンテンツタイプ
 
-- **Notes** — Vault 直下、サブフォルダあり、`Glossary/`、`Books/`、`Blog/`、`Clips/`、`_site/` は除外する
+- **Notes** — Vault 直下、サブフォルダあり、`Glossary/`、`Books/`、`Blog/`、`DesignSystem/`、`Clips/`、`_site/` は除外する
 - **Glossary** — `Glossary/` 配下、フラット
 - **Books** — `Books/` 配下、フラット、ファイル名は ISBN
 - **Blog** — `Blog/` 配下、フラット、ファイル名は作成日時 (`YYYY-MM-DD HHmm`)。1 記事 = 1 URL ではなく、タグの組み合わせ (ファセット集合) ごとにページが生成される。詳細は `docs/blog-spec.md` を参照
+- **Design System** — `DesignSystem/` 配下。`/ds` 配下のページの本文。トークンと UI コンポーネントはリポジトリ内のコードがソース。詳細は `docs/ds-spec.md` を参照
 - **Clips** — サイトには含めない (Vault には存在するが除外)
 
 ### frontmatter
@@ -143,6 +144,7 @@ npm run fmt
 - Notes のサブフォルダ階層は URL に反映しない (フラット)
 - 同名ファイルが異なるサブフォルダに存在する場合はビルドエラー
 - Blog の URL 構造 (`/blog/tags/[tagset]` 等、ファセット集合の正規形) は `docs/blog-spec.md` の「URL 構造」を参照
+- Design System は `/ds`、`/ds/principles`、`/ds/guidelines`、`/ds/guidelines/[slug]`、`/ds/tokens`、`/ds/components`、`/ds/components/[slug]` (詳細は `docs/ds-spec.md`)
 
 ### タグ
 
