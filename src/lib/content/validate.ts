@@ -113,6 +113,20 @@ function resolveDraft(raw: Record<string, unknown>, filePath: string): Record<st
   return { ...rest, status: draft ? "draft" : "published" };
 }
 
+// サイト固有ページ (`_site/`) は必須項目を持たず、公開状態だけを使う。
+export function validateSitePageFrontmatter(
+  raw: Record<string, unknown>,
+  filePath: string,
+): { status: Status } {
+  const parsed = z
+    .object({ status: statusSchema.optional() })
+    .safeParse(stripNulls(resolveDraft(raw, filePath)));
+  if (!parsed.success) {
+    throw frontmatterError(parsed.error, filePath);
+  }
+  return { status: parsed.data.status ?? "published" };
+}
+
 export function validateNotesFrontmatter(
   raw: Record<string, unknown>,
   filePath: string,

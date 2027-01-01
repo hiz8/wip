@@ -3,11 +3,7 @@ import { resolve } from "node:path";
 import { resolveConfig } from "@/lib/config/index.ts";
 import type { SiteConfigParsed } from "@/lib/config/schema.ts";
 import siteConfigInput from "../../site.config.ts";
-import {
-  __resetSiteDatasetForTests,
-  __setSiteDatasetConfigForTests,
-  getSiteDataset,
-} from "@/server/datasets.ts";
+import { __resetSiteDatasetForTests, __setSiteDatasetConfigForTests } from "@/server/datasets.ts";
 import { projectHomePage } from "@/server/projectHomePage.ts";
 
 const fixturesVault = resolve(__dirname, "../fixtures/vault");
@@ -56,21 +52,6 @@ describe("projectHomePage (home page loader)", () => {
     expect(data.featured).toHaveLength(1);
     expect(data.featured[0]?.slug).toBe("note-a");
     expect(data.featured[0]?.type).toBe("notes");
-  });
-
-  it("自己紹介本文 (_site/home.md) を HTML 化し wiki-link をフル解決する", async () => {
-    __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const { siteContent } = await getSiteDataset();
-
-    expect(siteContent.introHtml).not.toBeNull();
-    expect(siteContent.introHtml).toContain('href="/notes/note-a"');
-  });
-
-  it("_site/about.md が存在しない場合は aboutHtml を null とする (graceful skip)", async () => {
-    __setSiteDatasetConfigForTests(loadFixtureConfig());
-    const { siteContent } = await getSiteDataset();
-
-    expect(siteContent.aboutHtml).toBeNull();
   });
 
   it("外部リンクは config の author.socialLinks をそのまま返す", async () => {

@@ -264,7 +264,7 @@ npm run fmt
 ## 注意事項
 
 - Vault のパスは `.env` の `VAULT_ROOT` で指定。ハードコードしない
-- `_site/` 配下の Markdown (自己紹介本文、サイト説明本文) は `pages` セクションで参照
+- `_site/` 配下の Markdown (`/about`、`/now` の本文) は `pages` セクションで参照
 - Vault の構造に依存する処理は、テストで Vault パスをモックできるように設計する
 - Cloudflare Workers の制約 (ファイルサイズ、ルーティング上限など) を考慮する
 

@@ -1070,11 +1070,7 @@ tests/fixtures/vault/Blog/ tests/fixtures/vault-blog-invalid/Blog/
 - デザイン UX フィードバックに基づく Marginalia 配置ロジック再評価 (現状 zigzag を維持)
 - ~~タグページ上部の戻るリンクをパンくずに変更~~ → 完了 (「タグページのパンくず化と Books ツリーの書名順」参照)
 - ~~Books の左サイドバーの並びを名前順に変更~~ → 完了 (同上)
-- `/about` ページの追加 (2027-01-01 追加)
-  - 具体的な内容は未定。他のコンテンツと同様に、Obsidian Vault をソースとする形が望ましい
-  - トップページから外した自己紹介とサイトの説明 (`_site/home.md` / `_site/about.md`) は `SiteDataset.siteContent` で読み込み済みで、ここで使う想定
-- `/now` ページの追加 (2027-01-01 追加)
-  - 具体的な内容は未定。`/about` と同じく、Obsidian Vault をソースとする形が望ましい
+- ~~`/about` / `/now` ページの追加~~ → 完了 (「`/about` と `/now` の追加」参照)
 - `/design-system` ページの追加 (2027-01-01 追加)
   - このサイトのデザインシステム用のページ。文章中心のコンテンツは、基本的に Obsidian Vault をソースとする
   - 載せる内容
@@ -1416,6 +1412,23 @@ Obsidian の標準機能だけで公開と非公開をクリックで切り替�
 
 - 既存ファイルを一括変換せずに済むよう、`status` も引き続き受け付ける
 - 値なしの `draft` や `status` との併記は、下書きの誤公開を防ぐため、公開とみなさずビルドエラーにする
+
+## `/about` と `/now` の追加 ✅ (2027-01-01)
+
+Vault の `_site/about.md` / `_site/now.md` を本文とする 2 ページを追加した。表示仕様は `docs/ui-spec.md` の「About / Now」、書き方は `docs/content-spec.md` の「サイト固有コンテンツ」を参照。
+
+### 公開 API / 主要ファイル
+
+- `src/server/datasets.ts` — `SiteDataset.siteContent` を `sitePages` に置き換え。脚注・callout・画像も保持し、画像はコピー対象に含める
+- `src/server/sitePages.ts` — `getSitePageData`
+- `src/components/site/SitePageView.tsx` — 2 ページ共通の表示
+- `site.config.ts` — `pages.home` を廃止し、`pages.about` / `pages.now` に変更
+
+### 設計判断
+
+- 本文がなくてもルートとナビは残し、見出しだけを表示する。ナビとルートは静的に決まるため
+- トップページの肩書きは `site.config.ts` の `site.description` (`static.ts` にミラー) で、`_site/about.md` とは独立している
+- どこにも表示していなかった `_site/home.md` は廃止した
 
 ## ログ更新ルール
 
