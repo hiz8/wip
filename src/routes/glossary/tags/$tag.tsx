@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { Link, createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { Breadcrumb } from "@/components/common/Breadcrumb.tsx";
 import { AppShell } from "@/components/layout/AppShell.tsx";
 import { TreeSidebar } from "@/components/layout/TreeSidebar.tsx";
 import { GlossaryListRow } from "@/components/card/GlossaryListRow.tsx";
@@ -12,15 +13,6 @@ import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 const styles = stylex.create({
   wrap: {
     maxWidth: "45rem",
-  },
-  back: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: space.s1,
-    color: colors.link,
-    fontSize: typography.fontSizeSm,
-    textDecoration: { default: "none", ":hover": "underline" },
-    marginBottom: space.s4,
   },
   heading: {
     fontSize: typography.fontSize2xl,
@@ -64,9 +56,13 @@ function GlossaryByTag() {
   return (
     <AppShell variant="list" treeSidebar={treeSidebar}>
       <div {...stylex.props(styles.wrap)}>
-        <Link to="/glossary/tags" {...stylex.props(styles.back)}>
-          ← Glossary Tags
-        </Link>
+        <Breadcrumb
+          rootLabel="Glossary"
+          rootTo="/glossary"
+          middle="Tags"
+          middleTo="/glossary/tags"
+          current={`#${decodedTag}`}
+        />
         <h1 {...stylex.props(styles.heading)}>#{decodedTag}</h1>
         {terms.length === 0 ? (
           <p {...stylex.props(styles.empty)}>No terms with this tag.</p>

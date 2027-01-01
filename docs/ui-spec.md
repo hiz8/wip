@@ -243,12 +243,14 @@ font-family の実値は `src/styles/font-vars.css` の `--font-{sans|mono|serif
 
 ### Notes タグ一覧ページ (`/notes/tags`)
 
+- 上部にパンくず `Notes / Tags` を置く
 - Notes 内で使用されているすべてのタグを表示
 - 各タグの使用件数を併記
 - タグ名アルファベット順 / 使用件数降順 などソート方式は実装時に決定 (デフォルト: 使用件数降順)
 
 ### Notes タグ別一覧ページ (`/notes/tags/[tag]`)
 
+- 上部にパンくず `Notes / Tags / #react` を置く。`Tags` はタグ一覧へのリンクにする
 - 該当タグを持つ Notes の一覧 (カード型グリッド)
 - 階層タグの場合、親タグでフィルタすると子タグを持つ Notes も含める
 

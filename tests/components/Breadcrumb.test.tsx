@@ -28,8 +28,13 @@ function renderWithRouter(ui: ReactNode) {
     path: "/notes",
     component: () => null,
   });
+  const notesTagsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/notes/tags",
+    component: () => null,
+  });
   const router = createRouter({
-    routeTree: rootRoute.addChildren([indexRoute, notesRoute]),
+    routeTree: rootRoute.addChildren([indexRoute, notesRoute, notesTagsRoute]),
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   return render(<RouterProvider router={router} />);
@@ -48,6 +53,20 @@ describe("Breadcrumb", () => {
     expect(items[1]?.textContent).toContain("React");
     const current = document.querySelector('[aria-current="page"]');
     expect(current?.textContent).toBe("useEffect の整理");
+  });
+
+  it("middleTo を渡すと中間セグメントがリンクになる", async () => {
+    renderWithRouter(
+      <Breadcrumb
+        rootLabel="Notes"
+        rootTo="/notes"
+        middle="Tags"
+        middleTo="/notes/tags"
+        current="#react"
+      />,
+    );
+    const link = await screen.findByRole("link", { name: "Tags" });
+    expect(link.getAttribute("href")).toBe("/notes/tags");
   });
 
   it("omits the middle segment when it is null", async () => {

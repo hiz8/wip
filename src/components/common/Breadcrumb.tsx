@@ -5,6 +5,7 @@ import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 import { TreeDrawerTrigger } from "@/components/layout/TreeDrawerTrigger.tsx";
 
 export type CrumbRootTo = "/notes" | "/glossary" | "/books";
+type CrumbMiddleTo = "/notes/tags" | "/glossary/tags" | "/books/tags";
 
 interface BreadcrumbProps {
   /** 先頭セグメントのラベル。rootTo を与えるとカテゴリトップへのリンクになる。 */
@@ -12,6 +13,8 @@ interface BreadcrumbProps {
   rootTo?: CrumbRootTo;
   /** 中間セグメント (Notes のフォルダ名、Glossary のかな行など)。null は省略。 */
   middle?: string | null | undefined;
+  /** 中間セグメントのリンク先。対応するページがある場合 (タグ一覧) だけ指定する。 */
+  middleTo?: CrumbMiddleTo;
   current: string;
 }
 
@@ -38,7 +41,7 @@ const styles = stylex.create({
     alignItems: "center",
     gap: space.s2,
   },
-  rootLink: {
+  link: {
     color: { default: colors.textMuted, ":hover": colors.link },
     textDecoration: { default: "none", ":hover": "underline" },
   },
@@ -53,7 +56,7 @@ const styles = stylex.create({
 // パンくず (root / middle / current)。react-aria-components の Breadcrumbs が
 // ol/li を描画する。リンクは型安全な params を保つため RAC Link ではなく
 // TanStack の Link を子として合成する (ContentLink.tsx と同じ方針)。
-export function Breadcrumb({ rootLabel, rootTo, middle, current }: BreadcrumbProps) {
+export function Breadcrumb({ rootLabel, rootTo, middle, middleTo, current }: BreadcrumbProps) {
   return (
     <nav aria-label="パンくず" {...stylex.props(styles.nav)}>
       <TreeDrawerTrigger />
@@ -62,7 +65,7 @@ export function Breadcrumb({ rootLabel, rootTo, middle, current }: BreadcrumbPro
           {rootTo === undefined ? (
             <span>{rootLabel}</span>
           ) : (
-            <Link to={rootTo} {...stylex.props(styles.rootLink)}>
+            <Link to={rootTo} {...stylex.props(styles.link)}>
               {rootLabel}
             </Link>
           )}
@@ -72,7 +75,13 @@ export function Breadcrumb({ rootLabel, rootTo, middle, current }: BreadcrumbPro
         </AriaBreadcrumb>
         {middle !== undefined && middle !== null && (
           <AriaBreadcrumb {...stylex.props(styles.item)}>
-            <span>{middle}</span>
+            {middleTo === undefined ? (
+              <span>{middle}</span>
+            ) : (
+              <Link to={middleTo} {...stylex.props(styles.link)}>
+                {middle}
+              </Link>
+            )}
             <span {...stylex.props(styles.sep)} aria-hidden="true">
               /
             </span>

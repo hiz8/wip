@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { Link, createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { Breadcrumb } from "@/components/common/Breadcrumb.tsx";
 import { AppShell } from "@/components/layout/AppShell.tsx";
 import { TreeSidebar } from "@/components/layout/TreeSidebar.tsx";
 import { TagIndexList } from "@/components/common/TagIndexList.tsx";
@@ -9,15 +10,6 @@ import { makeTitle } from "@/lib/seo/title.ts";
 import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 
 const styles = stylex.create({
-  back: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: space.s1,
-    color: colors.link,
-    fontSize: typography.fontSizeSm,
-    textDecoration: { default: "none", ":hover": "underline" },
-    marginBottom: space.s4,
-  },
   heading: {
     fontSize: typography.fontSize2xl,
     fontWeight: typography.weightSemibold,
@@ -49,9 +41,7 @@ function NotesTagsIndex() {
 
   return (
     <AppShell variant="list" treeSidebar={treeSidebar}>
-      <Link to="/notes" {...stylex.props(styles.back)}>
-        ← Notes
-      </Link>
+      <Breadcrumb rootLabel="Notes" rootTo="/notes" current="Tags" />
       <h1 {...stylex.props(styles.heading)}>Notes Tags</h1>
       {tags.length === 0 ? (
         <p {...stylex.props(styles.empty)}>No tags yet.</p>
