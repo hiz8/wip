@@ -64,6 +64,12 @@ describe("DS_COMPONENT_DEMOS", () => {
     }
   });
 
+  it("ThemeToggle のデモはナビ用の下地の上に描画する", () => {
+    renderDemos("ThemeToggle");
+    // 下地がないと、ライトテーマでは白いアイコンが地色に溶けて見えない
+    expect(screen.getByRole("button").closest('[data-demo-surface="nav"]')).not.toBeNull();
+  });
+
   it("DemoFrame はデモ領域を検索対象から外す", () => {
     render(
       <DemoFrame title="基本">

@@ -23,8 +23,8 @@ const ICON_TYPES: readonly IconType[] = [
 
 const ICON_SIZES = [16, 20, 28] as const;
 
-// Tooltip.stories.tsx のトリガーと同じ見た目にする。
 const styles = stylex.create({
+  // Tooltip.stories.tsx のトリガーと同じ見た目にする。
   trigger: {
     display: "inline-flex",
     alignItems: "center",
@@ -37,6 +37,12 @@ const styles = stylex.create({
     backgroundColor: colors.bgElevated,
     color: colors.textPrimary,
     cursor: "pointer",
+  },
+  navSurface: {
+    display: "inline-flex",
+    padding: space.s3,
+    borderRadius: radius.md,
+    backgroundColor: colors.navBg,
   },
 });
 
@@ -55,7 +61,17 @@ export const DS_COMPONENT_DEMOS: Readonly<Record<string, readonly DsDemo[]>> = {
         )),
     },
   ],
-  ThemeToggle: [{ title: "基本", render: () => <ThemeToggle /> }],
+  ThemeToggle: [
+    {
+      title: "基本",
+      // ThemeToggle はナビレール用の白系の配色なので、実際の置き場所と同じ下地に載せる。
+      render: () => (
+        <div data-demo-surface="nav" {...stylex.props(styles.navSurface)}>
+          <ThemeToggle />
+        </div>
+      ),
+    },
+  ],
   Tooltip: [
     {
       title: "基本",
