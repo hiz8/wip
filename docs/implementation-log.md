@@ -1070,6 +1070,12 @@ tests/fixtures/vault/Blog/ tests/fixtures/vault-blog-invalid/Blog/
 - デザイン UX フィードバックに基づく Marginalia 配置ロジック再評価 (現状 zigzag を維持)
 - ~~タグページ上部の戻るリンクをパンくずに変更~~ → 完了 (「タグページのパンくず化と Books ツリーの書名順」参照)
 - ~~Books の左サイドバーの並びを名前順に変更~~ → 完了 (同上)
+- `/about` ページの追加 (2027-01-01 追加)
+  - トップページから外した自己紹介とサイトの説明を扱う。本文の `_site/home.md` / `_site/about.md` は `SiteDataset.siteContent` で読み込み済み
+- `/now` ページの追加 (2027-01-01 追加)
+  - 掲載内容は未定
+- `/design-system` ページの追加 (2027-01-01 追加)
+  - このサイトのデザインシステム用のページ。掲載内容は未定
 
 ### 既存資産
 
