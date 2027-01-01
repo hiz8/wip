@@ -1068,6 +1068,15 @@ tests/fixtures/vault/Blog/ tests/fixtures/vault-blog-invalid/Blog/
   - `@cloudflare/workers-types` 経由で Worker 化するか、static 事前生成にとどめるか
 - ~~タグルート (`/notes/tags`、`/glossary/tags`、`/books/tags`) 横串展開~~ → Phase 9-(4) で完了 (上記参照)
 - デザイン UX フィードバックに基づく Marginalia 配置ロジック再評価 (現状 zigzag を維持)
+- タグページ上部の戻るリンクをパンくずに変更 (2027-01-01 追加)
+  - 対象は Notes / Glossary / Books の `/*/tags` と `/*/tags/$tag` の 6 ルート。「← Notes Tags」のような独自の戻るリンクをやめ、サイト全体の一貫性を高める。Blog のタグページは `BlogBreadcrumb` を使用済みで、`/blog/tags` は存在しないため対象外
+  - 表示は `Notes / Tags` と `Notes / Tags / #react` を想定。共通の `Breadcrumb` は中間の階層をリンクにできないため、`Tags` を `/*/tags` へのリンクにする拡張が必要
+  - 現在のタグページにはモバイル用の `TreeDrawerTrigger` がない。`Breadcrumb` に含まれているため、置き換えればツリーを開けるようになる
+  - 実装時に `docs/ui-spec.md` のタグページの項へパンくずを追記する
+- Books の左サイドバーの並びを名前順に変更 (2027-01-01 追加)
+  - 現在は `buildBooksTree` が一覧と同じ `pubYear` 降順 → 書名順で並べている。サイドバーには発行年が出ず、見た目から規則性が分からないため、書名 (`aliases[0]`) 順にする。一覧・タグ別一覧は `pubYear` 降順のまま
+  - 比較は Notes のツリーと同じ `localeCompare(…, "ja")` を想定。漢字で始まる書名は読みの順にならず、かなの後ろに並ぶ。読みの順にするには Books の frontmatter にふりがなの追加が必要
+  - 実装時に `docs/content-spec.md` の「一覧・ツリーの並び順」を一覧とツリーに分けて書き直し、`tests/lib/tree/buildBooksTree.test.ts` を更新する
 
 ### 既存資産
 
