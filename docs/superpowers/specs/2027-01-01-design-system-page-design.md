@@ -188,12 +188,12 @@ Notes からもリンクできるようにする (リンクグラフへの完全
 ```
 ┌────┬──────────────────┬──────────────────────────────┬──────────┐
 │Icon│ [ Filter…      ] │ Design System / Guidelines / …│          │
-│Nav │   Principles     │ # サイドバー固定 TOC 設計…     │ 目次     │
-│    │ ▾ Guidelines     │                              │  1. 設計… │
-│    │     サイドバー固… │ 本文 (左右に Marginalia)      │  2. コア… │
+│Nav │   Overview       │ # ページ見出し                │ 目次     │
+│    │   Principles     │                              │  1. …    │
+│    │ ▾ Guidelines     │ 本文 (左右に Marginalia)      │  2. …    │
+│    │     …            │                              │          │
 │    │   Tokens         │                              │          │
 │    │ ▾ Components     │                              │          │
-│    │     Breadcrumb   │                              │          │
 │    │     Icon …       │                              │          │
 └────┴──────────────────┴──────────────────────────────┴──────────┘
 ```

@@ -26,7 +26,7 @@ Obsidian Vault をソースとした個人ブランディング目的の Digital
 - Phase 6 (Marginalia / TOC アクティブハイライト / バックリンクの type アイコン) **完了**
 - Phase 7 (画像コピー / 書影 / sitemap / Atom feed / Pagefind / Cloudflare Workers デプロイ) **完了**
 - Phase 8 (デザインの作り込みと style cleanup: 名前付き CSS var、フォント / spacing / WCAG AA、Shiki と Pagefind の dark mode、SearchDialog レスポンシブ) **完了**
-- Phase 9 は複数の下位フェーズとして段階的に実装中。Phase 9-(5) (Blog コンテンツタイプ: タグ組み合わせ (ファセット集合) ごとのページ生成、タグ共起ツリー、Blog 専用 feed、sitemap / ナビ / トップページ統合) までが**完了**。完了分の詳細・残タスクは `docs/implementation-log.md` を参照
+- Phase 9 は複数の下位フェーズとして段階的に実装中。Phase 9-(5) (Blog コンテンツタイプ: タグ組み合わせ (ファセット集合) ごとのページ生成、タグ共起ツリー、Blog 専用 feed、sitemap / ナビ / トップページ統合) までが**完了**。`/ds` (Design System) ページの追加も**完了**。完了分の詳細・残タスクは `docs/implementation-log.md` を参照
 
 完了範囲・公開 API・設計判断・次フェーズへの引き継ぎメモは `docs/implementation-log.md` に集約している。実装作業を始める前に必ず参照すること。
 
