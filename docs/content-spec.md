@@ -14,7 +14,20 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 
 ## frontmatter スキーマ
 
-すべてのコンテンツに共通のオプション項目として `status` を持つ。
+すべてのコンテンツは、公開状態を `draft` または `status` で指定する。
+
+### `draft` (推奨)
+
+Obsidian のチェックボックスとして、クリックで切り替えられる真偽値。
+
+| 値      | 公開状態 |
+| ------- | -------- |
+| `true`  | 非公開   |
+| `false` | 公開     |
+
+### `status`
+
+`draft` の導入前からある項目。既存ファイルのために引き続き使用できる。
 
 | 値                       | 公開状態 |
 | ------------------------ | -------- |
@@ -22,7 +35,11 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 | `draft`                  | 非公開   |
 | `archived`               | 非公開   |
 
-`status` を指定しない場合は `published` 扱いとする。
+### 指定のルール
+
+- どちらも指定しない場合は公開扱いとする。ただし Blog はどちらか一方が必須
+- 両方を併記した場合はビルドエラーとする
+- `draft` が `true` / `false` 以外 (値なしを含む) の場合はビルドエラーとする。下書きを誤って公開しないため
 
 ### Notes
 
@@ -31,7 +48,7 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 | `title`    | string          | 任意 | 表示タイトル。指定がなければ Markdown 内の最初の H1、それもなければファイル名 (拡張子除く) を使用する |
 | `created`  | date (ISO 8601) | 必須 | 作成日                                                                                                |
 | `updated`  | date (ISO 8601) | 必須 | 更新日                                                                                                |
-| `status`   | enum            | 任意 | 公開状態 (上記参照)                                                                                   |
+| `draft`    | boolean         | 任意 | 公開状態 (上記参照)。`status` でも指定できる                                                          |
 | `tags`     | string[]        | 任意 | タグ。階層タグ (`frontend/react` 等) サポート                                                         |
 | `summary`  | string          | 任意 | 一覧表示用の要約                                                                                      |
 | `featured` | boolean         | 任意 | `true` の場合、トップページの Featured セクションに表示                                               |
@@ -45,7 +62,7 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 | `aliases`  | string[] | 任意 | 別名・略称                                                                                             |
 | `summary`  | string   | 任意 | 要約                                                                                                   |
 | `tags`     | string[] | 任意 | タグ                                                                                                   |
-| `status`   | enum     | 任意 | 公開状態                                                                                               |
+| `draft`    | boolean  | 任意 | 公開状態。`status` でも指定できる                                                                      |
 | `featured` | boolean  | 任意 | Featured フラグ                                                                                        |
 | `created`  | date     | 任意 | 作成日                                                                                                 |
 | `updated`  | date     | 任意 | 更新日                                                                                                 |
@@ -65,7 +82,7 @@ Obsidian Vault 内のコンテンツに関する仕様を定義する。frontmat
 | `pubYear`   | number   | 任意 | 発行年                                                            |
 | `publisher` | string   | 任意 | 出版社                                                            |
 | `tags`      | string[] | 任意 | タグ                                                              |
-| `status`    | enum     | 任意 | 公開状態                                                          |
+| `draft`     | boolean  | 任意 | 公開状態。`status` でも指定できる                                 |
 | `featured`  | boolean  | 任意 | Featured フラグ                                                   |
 | `cover`     | string   | 任意 | 書影画像パス。Vault 内パスを指定 (例: `Books/covers/9784xxx.jpg`) |
 | `created`   | date     | 任意 | 作成日                                                            |
@@ -131,7 +148,7 @@ Books は自分の読書記録として扱う。本文は次の構成を基本�
 ビルド時に厳格モードでバリデーションを実行する。以下のいずれかに該当する場合はビルドエラーとする。
 
 - 必須フィールドの欠損
-- 内部リンクの解決失敗 (※リンク先が存在しないが `status: draft` 等で非公開のものはエラーではない。テキスト化される)
+- 内部リンクの解決失敗 (※リンク先が存在しないが `draft: true` 等で非公開のものはエラーではない。テキスト化される)
 - frontmatter の型不一致 (例: `tags` に文字列が指定されている)
 - 階層タグのフォーマット違反
 
@@ -152,7 +169,7 @@ Books は自分の読書記録として扱う。本文は次の構成を基本�
 Obsidian の wiki-link 記法をサポートする。
 
 - リンク先が公開対象の Notes / Glossary / Books → 該当ページへのハイパーリンクに変換
-- リンク先が非公開 (`status: draft` など) または存在しない → リンクを削除し、テキストのみ残す
+- リンク先が非公開 (`draft: true` など) または存在しない → リンクを削除し、テキストのみ残す
 
 リンク解決の優先順位:
 

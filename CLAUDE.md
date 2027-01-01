@@ -122,8 +122,8 @@ npm run fmt
 
 詳細は `docs/content-spec.md` を参照。要点:
 
-- すべてのコンテンツに `status` (任意、デフォルト `published`) がある
-- `status: draft` または `status: archived` は完全に除外
+- 公開状態は `draft` (真偽値) で指定する。従来の `status` も使用できるが、併記はビルドエラー。どちらもない場合は公開 (Blog は必須)
+- `draft: true`、`status: draft`、`status: archived` は完全に除外
 - Notes は `created` と `updated` が必須
 - Books は `aliases`、`authors` が必須、`aliases[0]` がメインタイトル
 - Glossary は `furigana` を持つ場合、五十音インデックスでソート

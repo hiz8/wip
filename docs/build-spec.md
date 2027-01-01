@@ -22,7 +22,7 @@
 1. **設定読み込み** — `site.config.ts` および `.env` の読み込み・検証
 2. **コンテンツ収集** — 設定で指定された各パスから Markdown ファイルを列挙 (Notes は除外パターンを適用)
 3. **frontmatter パース** — 全ファイルの frontmatter を読み取り、スキーマバリデーション
-4. **status フィルタ** — `draft` / `archived` のコンテンツを除外
+4. **公開状態フィルタ** — `draft: true` または `status: draft` / `archived` のコンテンツを除外
 5. **コンテンツインデックス構築** — リンク解決のためのファイル名 / aliases / term の索引を構築
 6. **Markdown パース** — remark / unified で AST に変換
 7. **AST 変換** — wiki-link 解決、Embed 展開、Callout 変換、脚注抽出、見出し抽出 (TOC 用)、バックリンク収集
@@ -147,7 +147,7 @@ export default defineConfig({
 
 ### 非公開コンテンツへのリンク
 
-リンク先のコンテンツが存在するが `status` により非公開の場合、リンクは削除されテキストのみが残る。これはビルドエラーとはしない。
+リンク先のコンテンツが存在するが `draft` / `status` により非公開の場合、リンクは削除されテキストのみが残る。これはビルドエラーとはしない。
 
 ## バックリンク収集
 
