@@ -47,6 +47,8 @@ describe("DS_COMPONENT_DEMOS", () => {
 
   it.each(DS_COMPONENTS.map((c) => c.slug))("%s のデモが例外なく描画できる", (slug) => {
     renderDemos(slug);
+    // 中身のない枠は見本になっていない
+    expect(document.querySelector("[data-pagefind-ignore]:empty")).toBeNull();
     for (const demo of DS_COMPONENT_DEMOS[slug] ?? []) {
       expect(screen.getByRole("heading", { level: 3, name: demo.title })).toBeInTheDocument();
     }
