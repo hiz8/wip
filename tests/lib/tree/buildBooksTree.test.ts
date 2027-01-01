@@ -38,19 +38,13 @@ describe("buildBooksTree", () => {
     expect(tree.every((n) => n.kind === "note")).toBe(true);
   });
 
-  it("pubYear 降順 (新しい順) に並ぶ", () => {
-    const tree = buildBooksTree([book("c", "C", 2018), book("a", "A", 2022), book("b", "B", 2020)]);
+  it("pubYear によらず書名順 (locale ja) に並ぶ", () => {
+    const tree = buildBooksTree([
+      book("c", "ば", 2022),
+      book("b", "あ", noYear),
+      book("a", "Web", 2018),
+    ]);
     expect(tree.map((n) => (n.kind === "note" ? n.slug : ""))).toEqual(["a", "b", "c"]);
-  });
-
-  it("pubYear 未指定は末尾に並ぶ", () => {
-    const tree = buildBooksTree([book("with", "B", 2020), book("noyear", "A", noYear)]);
-    expect(tree.map((n) => (n.kind === "note" ? n.slug : ""))).toEqual(["with", "noyear"]);
-  });
-
-  it("pubYear 同値時は title locale ja で比較", () => {
-    const tree = buildBooksTree([book("b", "ば", 2020), book("a", "あ", 2020)]);
-    expect(tree.map((n) => (n.kind === "note" ? n.slug : ""))).toEqual(["a", "b"]);
   });
 
   it("note id は books: プレフィクス、path は books/<slug>", () => {
