@@ -93,10 +93,11 @@ npm run fmt
 `docs/architecture.md` に詳細あり。要点のみ:
 
 - `src/routes/` — TanStack Start のルート (ファイルベースルーティング)
-- `src/components/` — UI コンポーネント (layout / content / tree / card / common に分類)
+- `src/components/` — UI コンポーネント (layout / content / tree / card / common / designSystem に分類)
 - `src/lib/content/` — Vault からのコンテンツ収集・パース・バリデーション
 - `src/lib/markdown/` — Markdown 変換パイプライン (プラグインを含む)
 - `src/lib/linkgraph/` — リンク解決とバックリンク構築
+- `src/lib/designSystem/` — Design System の収集・トークン表示用データ・コンポーネントのレジストリ
 - `src/lib/search/` `src/lib/feed/` `src/lib/config/` — 補助機能
 - `src/styles/` — StyleX のテーマトークン
 - `src/types/` — 共有型定義
