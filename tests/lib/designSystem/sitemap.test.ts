@@ -6,9 +6,12 @@ describe("buildDsSitemapPages", () => {
     expect(
       buildDsSitemapPages({
         index: null,
-        principles: { updated: "2026-01-02" },
-        guidelines: [{ slug: "guideline-a", updated: "2026-05-24" }, { slug: "b" }],
-        componentDocs: new Map([["Tooltip", { updated: "2026-06-01" }]]),
+        principles: { frontmatter: { updated: "2026-01-02" } },
+        guidelines: [
+          { slug: "guideline-a", frontmatter: { updated: "2026-05-24" } },
+          { slug: "b", frontmatter: {} },
+        ],
+        componentDocs: new Map([["Tooltip", { frontmatter: { updated: "2026-06-01" } }]]),
         components: [
           { slug: "Icon", name: "Icon", summary: "" },
           { slug: "Tooltip", name: "Tooltip", summary: "" },

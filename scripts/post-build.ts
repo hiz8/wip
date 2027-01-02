@@ -16,7 +16,7 @@ import { buildAtomEntries, renderAtomXml } from "@/lib/feed/atom.ts";
 import { buildBlogFeedEntries, buildBlogSitemapPages } from "@/lib/feed/blogFeed.ts";
 import { getBlogModel, type BlogModel } from "@/server/blog.ts";
 import { DS_COMPONENTS } from "@/lib/designSystem/components.ts";
-import { buildDsSitemapPages, type DsSitemapPage } from "@/lib/designSystem/sitemap.ts";
+import { buildDsSitemapPages } from "@/lib/designSystem/sitemap.ts";
 import {
   FEED_MAX_ITEMS,
   SITE_DESCRIPTION,
@@ -151,28 +151,12 @@ async function writeSitemap(dataset: SiteDataset, blogModel: BlogModel): Promise
       glossary: dataset.glossary,
       books: dataset.books,
       blogPages: buildBlogSitemapPages(blogModel),
-      dsPages: collectDsSitemapPages(dataset.designSystem),
+      dsPages: buildDsSitemapPages({ ...dataset.designSystem, components: DS_COMPONENTS }),
     },
     SITE_URL,
   );
   const xml = renderSitemapXml(entries);
   await writeFile(join(DIST_DIR, "sitemap.xml"), xml, "utf8");
-}
-
-function toDsSitemapSource(page: { frontmatter: { updated?: string } }): { updated?: string } {
-  return page.frontmatter.updated ? { updated: page.frontmatter.updated } : {};
-}
-
-function collectDsSitemapPages(ds: SiteDataset["designSystem"]): DsSitemapPage[] {
-  return buildDsSitemapPages({
-    index: ds.index && toDsSitemapSource(ds.index),
-    principles: ds.principles && toDsSitemapSource(ds.principles),
-    guidelines: ds.guidelines.map((page) => ({ slug: page.slug, ...toDsSitemapSource(page) })),
-    componentDocs: new Map(
-      [...ds.componentDocs].map(([slug, page]) => [slug, toDsSitemapSource(page)]),
-    ),
-    components: DS_COMPONENTS,
-  });
 }
 
 async function writeFeed(dataset: SiteDataset): Promise<void> {

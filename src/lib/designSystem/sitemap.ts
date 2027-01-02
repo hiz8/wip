@@ -8,8 +8,9 @@ export interface DsSitemapPage {
   lastmod?: string;
 }
 
+// dataset のページをそのまま受け取れる形にする。
 interface DsSource {
-  updated?: string;
+  frontmatter: { updated?: string };
 }
 
 export function buildDsSitemapPages(input: {
@@ -21,14 +22,16 @@ export function buildDsSitemapPages(input: {
 }): DsSitemapPage[] {
   // 固定ページと一覧ページはルートとして常に存在するため、原稿の有無によらず出力する
   return [
-    toPage(dsPagePath("index", "index"), input.index?.updated),
-    toPage(dsPagePath("principles", "principles"), input.principles?.updated),
+    toPage(dsPagePath("index", "index"), input.index?.frontmatter.updated),
+    toPage(dsPagePath("principles", "principles"), input.principles?.frontmatter.updated),
     { path: "/ds/guidelines" },
-    ...input.guidelines.map((page) => toPage(dsPagePath("guidelines", page.slug), page.updated)),
+    ...input.guidelines.map((page) =>
+      toPage(dsPagePath("guidelines", page.slug), page.frontmatter.updated),
+    ),
     { path: "/ds/tokens" },
     { path: "/ds/components" },
     ...input.components.map(({ slug }) =>
-      toPage(dsPagePath("components", slug), input.componentDocs.get(slug)?.updated),
+      toPage(dsPagePath("components", slug), input.componentDocs.get(slug)?.frontmatter.updated),
     ),
   ];
 }
