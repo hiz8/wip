@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useLoaderData } from "@tanstack/react-router";
 import { useMemo, type ReactNode } from "react";
-import { Breadcrumb } from "@/components/common/Breadcrumb.tsx";
+import { Breadcrumb, type CrumbMiddleTo } from "@/components/common/Breadcrumb.tsx";
 import { PageHeading } from "@/components/common/PageHeading.tsx";
 import { hasToc } from "@/components/content/Toc.tsx";
 import { TocDisclosure } from "@/components/content/TocDisclosure.tsx";
@@ -15,7 +15,7 @@ interface DsShellProps {
   /** Tree の選択行。Tree に行がない一覧ページは null。 */
   activeSlug: string | null;
   crumb: {
-    middle?: { label: string; to: "/ds/guidelines" | "/ds/components" };
+    middle?: { label: string; to: Extract<CrumbMiddleTo, `/ds/${string}`> };
     current: string;
   };
   title: string;
