@@ -3,7 +3,6 @@ import { DS_COLOR_TOKENS, type DsColorToken } from "@/lib/designSystem/tokens.ts
 import { colors, radius } from "@/styles/tokens.stylex.ts";
 
 interface ColorSwatchProps {
-  /** トークン名。 */
   name: string;
   value: string;
   theme: "light" | "dark";
@@ -37,7 +36,6 @@ const styles = stylex.create({
   }),
 });
 
-/** 色トークンの見本。 */
 export function ColorSwatch({ name, value, theme }: ColorSwatchProps) {
   // 半透明色は下地がないと地色に溶けて見えない。
   const base = value.startsWith("rgba(")
