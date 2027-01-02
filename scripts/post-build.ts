@@ -1,9 +1,10 @@
-import { copyFile, mkdir, readdir, rename, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { loadConfig } from "@/lib/config/load.ts";
 import { decodeAssetSegment } from "@/lib/assets/decodePrerenderName.ts";
+import { findMissingAssetRefs } from "@/lib/assets/missingAssetRefs.ts";
 import {
   __setSiteDatasetConfigForTests,
   __resetSiteDatasetForTests,
@@ -49,6 +50,7 @@ async function main(): Promise<void> {
   // (src/server/datasets.ts) で行われるため、プリレンダー済みの HTML は既に
   // /images/<publicPath> を参照している。ここではソースファイルを dist へ
   // コピーするだけでよい。
+  await verifyAssetRefs();
   await copyImages(dataset.imageMapping);
   await Promise.all([
     writeSitemap(dataset, blogModel),
@@ -80,6 +82,31 @@ async function decodePrerenderedPaths(): Promise<void> {
   }
   if (renamed > 0) {
     console.log(`[post-build] decoded ${renamed} prerendered path segment(s) for static hosting`);
+  }
+}
+
+// プラグインがサーバー側のビルドで参照名を書き換えると、HTML だけが存在しないファイルを指す。
+// ビルドは成功してしまうので、ここで検出して止める。
+async function verifyAssetRefs(): Promise<void> {
+  const existing = new Set(await readdir(join(DIST_DIR, "assets")));
+  const htmlFiles = (await readdir(DIST_DIR, { recursive: true })).filter((file) =>
+    file.endsWith(".html"),
+  );
+  const missing = new Map<string, string>();
+  await Promise.all(
+    htmlFiles.map(async (file) => {
+      const html = await readFile(join(DIST_DIR, file), "utf8");
+      for (const fileName of findMissingAssetRefs(html, existing)) {
+        if (!missing.has(fileName)) missing.set(fileName, file);
+      }
+    }),
+  );
+  if (missing.size > 0) {
+    const lines = [...missing].map(([fileName, file]) => `  /assets/${fileName} (例: ${file})`);
+    throw new Error(
+      `[post-build] HTML が参照する /assets/ のファイルが出力されていません:\n${lines.join("\n")}\n` +
+        "サーバー側のビルドで参照名が書き換えられていないか確認してください (vite/stylex-plugin-options.ts の cssInjectionTarget を参照)。",
+    );
   }
 }
 
