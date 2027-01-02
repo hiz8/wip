@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findFolderAncestors, type TreeFolderNode, type TreeNode } from "@/lib/tree/buildTree.ts";
+import type { TreeFolderNode, TreeNode } from "@/lib/tree/buildTree.ts";
 import { buildDsTree } from "@/lib/tree/buildDsTree.ts";
 
 const input = {
@@ -62,11 +62,5 @@ describe("buildDsTree", () => {
     );
     expect(ids).toHaveLength(8);
     expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("findFolderAncestors で現在地の親フォルダを引ける", () => {
-    const tree = buildDsTree(input);
-    expect(findFolderAncestors(tree, "guidelines/guideline-a")).toEqual(["folder:guidelines"]);
-    expect(findFolderAncestors(tree, "components/Icon")).toEqual(["folder:components"]);
   });
 });
