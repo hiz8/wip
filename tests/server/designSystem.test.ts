@@ -64,13 +64,16 @@ describe("designSystem (/ds の dataset)", () => {
     expect(ds).toEqual({ index: null, principles: null, guidelines: [], componentDocs: new Map() });
   });
 
-  it("projectDsPage: ページがなければ null、summary がなければ summary は null", async () => {
+  it("projectDsPage: ページがなければ null、summary がなければ summary は null、title 省略時はファイル名", async () => {
     const { designSystem: ds } = await loadDataset();
 
     expect(projectDsPage(null)).toBeNull();
     expect(projectDsPage(ds.guidelines.find((g) => g.slug === "missing"))).toBeNull();
     expect(projectDsPage(ds.principles)?.summary).toBe("原則の要約");
     expect(projectDsPage(ds.guidelines.find((g) => g.slug === "guideline-a"))?.summary).toBeNull();
+    expect(projectDsPage(ds.guidelines.find((g) => g.slug === "日本語 ガイドライン"))?.title).toBe(
+      "日本語 ガイドライン",
+    );
   });
 
   it("projectDsTree: 下書きを除いたガイドラインと全コンポーネントを Tree に並べる", async () => {
@@ -88,14 +91,6 @@ describe("designSystem (/ds の dataset)", () => {
       "Tokens",
       ["Components", DS_COMPONENTS.map((c) => c.name)],
     ]);
-  });
-
-  it("日本語と空白を含む slug でガイドラインを引ける", async () => {
-    const { designSystem: ds } = await loadDataset();
-
-    expect(projectDsPage(ds.guidelines.find((g) => g.slug === "日本語 ガイドライン"))?.title).toBe(
-      "日本語 ガイドライン",
-    );
   });
 });
 
