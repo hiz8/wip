@@ -39,12 +39,17 @@ export interface BlogContentConfig {
   timezone: string;
 }
 
+export interface DesignSystemContentConfig {
+  path: string;
+}
+
 export interface ContentConfig {
   vaultRoot: string;
   notes: NotesContentConfig;
   glossary: GlossaryContentConfig;
   books: BooksContentConfig;
   blog: BlogContentConfig;
+  designSystem: DesignSystemContentConfig;
 }
 
 /** サイト固有ページの本文 Markdown。`content.vaultRoot` からの相対パス。 */
@@ -83,6 +88,7 @@ export type SiteConfigInput = {
     glossary?: Partial<GlossaryContentConfig>;
     books?: Partial<BooksContentConfig>;
     blog?: Partial<BlogContentConfig>;
+    designSystem?: Partial<DesignSystemContentConfig>;
   };
   pages?: PagesConfig;
   build?: Partial<BuildConfig>;

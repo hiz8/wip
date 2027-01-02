@@ -3,6 +3,7 @@ import type {
   BaseFrontmatter,
   BlogFrontmatter,
   BooksFrontmatter,
+  DsFrontmatter,
   GlossaryFrontmatter,
   NotesFrontmatter,
   Status,
@@ -23,7 +24,7 @@ const isoDateString = z.preprocess(
 
 // Obsidian のプロパティ機能は数値を文字列としてクォート保存することがある (例: `pubYear: "2013"`)。
 // 数値として解釈できる文字列は数値へ正規化する。解釈できない文字列はそのまま渡し、型不一致エラーとする。
-const yearNumber = z.preprocess((value) => {
+function parseNumericString(value: unknown): unknown {
   if (typeof value === "string") {
     const trimmed = value.trim();
     if (trimmed === "") return value;
@@ -31,7 +32,9 @@ const yearNumber = z.preprocess((value) => {
     return Number.isNaN(parsed) ? value : parsed;
   }
   return value;
-}, z.number().int());
+}
+
+const yearNumber = z.preprocess(parseNumericString, z.number().int());
 
 const baseFrontmatterShape = {
   status: statusSchema.optional(),
@@ -64,6 +67,16 @@ const booksFrontmatterSchema = z.object({
   pubYear: yearNumber.optional(),
   publisher: z.string().optional(),
   cover: z.string().optional(),
+});
+
+// ds は tags / featured / created を使わないため baseFrontmatterShape を展開しない。
+// 書かれていても z.object が落とすので、エラーにはならない。
+const dsFrontmatterSchema = z.object({
+  status: statusSchema.optional(),
+  title: z.string().optional(),
+  summary: z.string().optional(),
+  updated: isoDateString.optional(),
+  order: z.preprocess(parseNumericString, z.number()).optional(),
 });
 
 // Blog で「持たない」と定義したキー。混入は二重管理 (特に created) の温床になるため
@@ -125,6 +138,24 @@ export function validateSitePageFrontmatter(
     throw frontmatterError(parsed.error, filePath);
   }
   return { status: parsed.data.status ?? "published" };
+}
+
+export function validateDsFrontmatter(
+  raw: Record<string, unknown>,
+  filePath: string,
+): DsFrontmatter {
+  const parsed = dsFrontmatterSchema.safeParse(stripNulls(resolveDraft(raw, filePath)));
+  if (!parsed.success) {
+    throw frontmatterError(parsed.error, filePath);
+  }
+  const { status, title, summary, updated, order } = parsed.data;
+  const result: DsFrontmatter = {};
+  if (status !== undefined) result.status = status;
+  if (title !== undefined) result.title = title;
+  if (summary !== undefined) result.summary = summary;
+  if (updated !== undefined) result.updated = updated;
+  if (order !== undefined) result.order = order;
+  return result;
 }
 
 export function validateNotesFrontmatter(

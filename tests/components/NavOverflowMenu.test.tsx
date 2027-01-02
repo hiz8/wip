@@ -11,7 +11,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { NavOverflowMenu } from "@/components/layout/NavOverflowMenu.tsx";
-import type { MenuNavSection } from "@/components/layout/navSections.tsx";
+import { MENU_NAV_SECTIONS, type MenuNavSection } from "@/components/layout/navSections.tsx";
 
 const worksSection: MenuNavSection = {
   to: "/works",
@@ -79,5 +79,14 @@ describe("NavOverflowMenu", () => {
     await user.click(await screen.findByRole("button", { name: "More" }));
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((el) => el.textContent)).toEqual(["Blog", "Works"]);
+  });
+});
+
+describe("MENU_NAV_SECTIONS", () => {
+  it("末尾の Design System は /ds 配下だけを現在地とみなす", () => {
+    const last = MENU_NAV_SECTIONS.at(-1);
+    expect(last).toMatchObject({ to: "/ds", label: "Design System" });
+    expect(last?.isActive("/ds/tokens")).toBe(true);
+    expect(last?.isActive("/dsx")).toBe(false);
   });
 });

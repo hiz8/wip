@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { type Key } from "react-aria-components";
 import type { TreeNode } from "@/lib/tree/buildTree.ts";
 import { findFolderAncestors } from "@/lib/tree/buildTree.ts";
-import { filterTree } from "@/lib/tree/filterTree.ts";
+import { collectFolderIds, filterTree } from "@/lib/tree/filterTree.ts";
 import { ContentTree } from "@/components/tree/ContentTree.tsx";
 import { TreeSearch } from "@/components/tree/TreeSearch.tsx";
 import { space } from "@/styles/tokens.stylex.ts";
@@ -13,6 +13,8 @@ interface TreeSidebarProps {
   tree: readonly TreeNode[];
   activeSlug: string | null;
   treeKind: ContentType;
+  // 初期状態だけを決める。以後の開閉はユーザーの操作に従う。
+  defaultExpandAll?: boolean;
 }
 
 interface TreeKindCopy {
@@ -48,6 +50,12 @@ const COPY: Record<ContentType, TreeKindCopy> = {
     searchAriaLabel: "Filter tags",
     emptyMessage: "No tags",
   },
+  ds: {
+    ariaLabel: "Design System",
+    searchPlaceholder: "Filter…",
+    searchAriaLabel: "Filter design system",
+    emptyMessage: "No pages match.",
+  },
 };
 
 const styles = stylex.create({
@@ -65,13 +73,22 @@ const styles = stylex.create({
   },
 });
 
-export function TreeSidebar({ tree, activeSlug, treeKind }: TreeSidebarProps) {
+export function TreeSidebar({
+  tree,
+  activeSlug,
+  treeKind,
+  defaultExpandAll = false,
+}: TreeSidebarProps) {
   const copy = COPY[treeKind];
   const [query, setQuery] = useState("");
-  const initialExpanded = useMemo<string[]>(() => {
-    return activeSlug === null ? [] : findFolderAncestors(tree, activeSlug);
-  }, [tree, activeSlug]);
-  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => new Set<Key>(initialExpanded));
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => {
+    if (defaultExpandAll) {
+      const folderIds: string[] = [];
+      collectFolderIds(tree, folderIds);
+      return new Set<Key>(folderIds);
+    }
+    return new Set<Key>(activeSlug === null ? [] : findFolderAncestors(tree, activeSlug));
+  });
 
   const { tree: filteredTree } = useMemo(() => filterTree(tree, query), [tree, query]);
 

@@ -20,7 +20,7 @@ const item = (
 describe("buildSitemapEntries", () => {
   it("emits the seven root routes first", () => {
     const entries = buildSitemapEntries(
-      { notes: [], glossary: [], books: [], blogPages: [] },
+      { notes: [], glossary: [], books: [], blogPages: [], dsPages: [] },
       SITE,
     );
     expect(entries.slice(0, 7).map((e) => e.loc)).toEqual([
@@ -39,7 +39,7 @@ describe("buildSitemapEntries", () => {
 
   it("always emits the per-type tag index pages", () => {
     const entries = buildSitemapEntries(
-      { notes: [], glossary: [], books: [], blogPages: [] },
+      { notes: [], glossary: [], books: [], blogPages: [], dsPages: [] },
       SITE,
     );
     const locs = entries.map((e) => e.loc);
@@ -55,6 +55,7 @@ describe("buildSitemapEntries", () => {
         glossary: [],
         books: [],
         blogPages: [],
+        dsPages: [],
       },
       SITE,
     );
@@ -75,6 +76,7 @@ describe("buildSitemapEntries", () => {
         glossary: [],
         books: [],
         blogPages: [],
+        dsPages: [],
       },
       SITE,
     );
@@ -95,6 +97,7 @@ describe("buildSitemapEntries", () => {
         glossary: [item("glossary", "term-a")],
         books: [],
         blogPages: [],
+        dsPages: [],
       },
       SITE,
     );
@@ -110,6 +113,7 @@ describe("buildSitemapEntries", () => {
         glossary: [],
         books: [],
         blogPages: [],
+        dsPages: [],
       },
       SITE,
     );
@@ -120,7 +124,13 @@ describe("buildSitemapEntries", () => {
 
   it("trims a trailing slash on siteUrl", () => {
     const entries = buildSitemapEntries(
-      { notes: [item("notes", "a", "2026-05-01")], glossary: [], books: [], blogPages: [] },
+      {
+        notes: [item("notes", "a", "2026-05-01")],
+        glossary: [],
+        books: [],
+        blogPages: [],
+        dsPages: [],
+      },
       "https://example.com/",
     );
     expect(entries[0]?.loc).toBe("https://example.com/");
@@ -135,6 +145,7 @@ describe("buildSitemapEntries", () => {
         glossary: [],
         books: [],
         blogPages: [{ path: "/blog", lastmod: "2026-05-01" }, { path: "/blog/tags/映画" }],
+        dsPages: [],
       },
       SITE,
     );
@@ -142,6 +153,14 @@ describe("buildSitemapEntries", () => {
     expect(locs).toContain("https://example.com/blog");
     expect(locs).toContain(`https://example.com/blog/tags/${encodeURIComponent("映画")}`);
     expect(entries.find((e) => e.loc === "https://example.com/blog")?.lastmod).toBe("2026-05-01");
+  });
+
+  it("appends dsPages", () => {
+    const entries = buildSitemapEntries(
+      { notes: [], glossary: [], books: [], blogPages: [], dsPages: [{ path: "/ds" }] },
+      SITE,
+    );
+    expect(entries.at(-1)).toEqual({ loc: "https://example.com/ds" });
   });
 });
 

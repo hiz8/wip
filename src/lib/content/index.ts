@@ -23,6 +23,7 @@ export {
   isPublished,
   validateBlogFrontmatter,
   validateBooksFrontmatter,
+  validateDsFrontmatter,
   validateGlossaryFrontmatter,
   validateNotesFrontmatter,
 } from "./validate.ts";

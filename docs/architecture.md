@@ -65,6 +65,7 @@
 │   ├── content-spec.md         # コンテンツ仕様
 │   ├── ui-spec.md              # UI 仕様
 │   ├── build-spec.md           # ビルド仕様
+│   ├── ds-spec.md              # Design System 仕様
 │   └── architecture.md         # 本ドキュメント
 ├── package.json
 ├── tsconfig.json
@@ -86,10 +87,11 @@
 │   │   │   ├── index.tsx
 │   │   │   ├── $slug.tsx
 │   │   │   └── tags/
-│   │   └── books/
-│   │       ├── index.tsx
-│   │       ├── $isbn.tsx
-│   │       └── tags/
+│   │   ├── books/
+│   │   │   ├── index.tsx
+│   │   │   ├── $isbn.tsx
+│   │   │   └── tags/
+│   │   └── ds/                 # Design System (docs/ds-spec.md)
 │   ├── components/             # UI コンポーネント
 │   │   ├── layout/
 │   │   │   ├── AppShell.tsx        # 全体シェル (variant: home/list/detail)
@@ -109,6 +111,7 @@
 │   │   ├── tree/
 │   │   │   ├── ContentTree.tsx       # react-aria-components Tree
 │   │   │   └── TreeSearch.tsx        # react-aria-components TextField
+│   │   ├── designSystem/       # Design System のページ部品・デモ (docs/ds-spec.md)
 │   │   ├── card/
 │   │   │   ├── NoteCard.tsx
 │   │   │   ├── BookCard.tsx          # Phase 5
@@ -140,6 +143,7 @@
 │   │   ├── linkgraph/          # リンク解決・バックリンク
 │   │   │   ├── resolve.ts          # cross-type ContentIndex
 │   │   │   └── graph.ts            # RenderedItemDraft<F>
+│   │   ├── designSystem/       # Design System のロジック・トークン表示用データ
 │   │   ├── glossary/           # 五十音グルーピング純関数
 │   │   │   └── groupByFurigana.ts
 │   │   ├── marginalia/         # Phase 6 純関数 (位置計算 + 重なり対策)

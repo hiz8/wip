@@ -99,12 +99,18 @@ export function resolveLinkTarget(
   }
 
   const list = candidates.map((c) => `${c.type}/${c.slug}`).join(", ");
+  const examples = [...new Set(candidates.map((c) => c.type))]
+    .flatMap((type) => {
+      const prefix = PREFIX_EXAMPLES[type];
+      return prefix === undefined ? [] : [`[[${prefix}/${target}]]`];
+    })
+    .join(" or ");
   throw new BuildError({
     category: "link-resolution",
     filePath: options.fromFilePath,
     message:
       `Ambiguous wiki-link "${options.rawTarget}" matches multiple items: ${list}. ` +
-      `Use an explicit type prefix like [[Notes/${target}]], [[Glossary/${target}]], or [[Books/${target}]].`,
+      `Use an explicit type prefix like ${examples}.`,
   });
 }
 
@@ -117,6 +123,15 @@ const TYPE_PREFIXES: Record<string, ContentType> = {
   notes: "notes",
   glossary: "glossary",
   books: "books",
+  designsystem: "ds",
+};
+
+// blog はリンクの受け手にならないため、接頭辞を持たない
+const PREFIX_EXAMPLES: Partial<Record<ContentType, string>> = {
+  notes: "Notes",
+  glossary: "Glossary",
+  books: "Books",
+  ds: "DesignSystem",
 };
 
 function parseTypePrefix(target: string): { type: ContentType; name: string } | null {

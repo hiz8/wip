@@ -7,7 +7,7 @@ import { CONTENT_TYPE_LABELS } from "@/components/common/contentTypeLabels.ts";
 // ドットメニュー内にのみ現れうるセクション。アイコンは任意で、省略時はメニューの
 // アイコンスロットを空白のまま描画してラベル位置を揃える (今後の低重要度ページを想定)。
 export interface MenuNavSection {
-  to: "/" | "/notes" | "/glossary" | "/books" | "/blog" | "/works" | "/about" | "/now";
+  to: "/" | "/notes" | "/glossary" | "/books" | "/blog" | "/works" | "/about" | "/now" | "/ds";
   label: string;
   // 通常時とアクティブ時のアイコン種別。アクティブ表現を背景装飾ではなく字形 (bold) で
   // 示すため対で持つ。アイコンサイズは呼び出し側が指定する (レール=28 / ボトムナビ=22)。
@@ -76,4 +76,5 @@ export const MENU_NAV_SECTIONS: MenuNavSection[] = [
   },
   { to: "/about", label: "About", isActive: sectionActive("/about") },
   { to: "/now", label: "Now", isActive: sectionActive("/now") },
+  { to: "/ds", label: CONTENT_TYPE_LABELS.ds, isActive: sectionActive("/ds") },
 ];

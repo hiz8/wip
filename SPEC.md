@@ -10,12 +10,13 @@ Obsidian で管理している Web デザイン・開発に関するメモ (知�
 
 ## コンテンツ
 
-Obsidian の単一 Vault 内で管理する 3 種のコンテンツをサイトのソースとする。
+Obsidian の単一 Vault 内で管理するコンテンツをサイトのソースとする。
 
 - **Notes** — トピックごとの知識メモ。Vault 直下に配置。サブフォルダによる階層構造を持つ。
 - **Glossary** — 単語・用語のメモ。`Glossary/` フォルダ配下にフラットに配置。
 - **Books** — 読了書籍の簡易メモ。`Books/` フォルダ配下にフラットに配置。ファイル名は ISBN。
 - **Blog** — 「よりストック型の、フローしないブログ」。`Blog/` フォルダ配下にフラットに配置。ファイル名は作成日時。タグの組み合わせ自体がページとなる。詳細は `docs/blog-spec.md`。
+- **Design System** — このサイトのデザインシステム (`/ds`)。`DesignSystem/` フォルダの Markdown と、リポジトリ内のトークン・コンポーネントをソースとする。詳細は `docs/ds-spec.md`。
 
 Vault 内の `Clips/` フォルダおよびその他のファイルはサイトのソースには含めない。
 
@@ -40,6 +41,7 @@ Vault 内の `Clips/` フォルダおよびその他のファイルはサイト�
 | `/blog/page/[n]`       | Blog トップのページネーション                                                                 |
 | `/blog/tags/[tagset]`  | Blog タグ詳細ページ (ファセット集合を連結した正規形の単一セグメント。集合は `+`、階層は `--`) |
 | `/blog/feed.xml`       | Blog の Atom フィード                                                                         |
+| `/ds`                  | Design System のトップページ。配下の構成は `docs/ds-spec.md`                                  |
 | `/404`                 | Not Found ページ                                                                              |
 
 Blog のページ構成・ページネーション・タグ集合 URL の詳細は `docs/blog-spec.md` を参照。
@@ -107,5 +109,6 @@ Blog のページ構成・ページネーション・タグ集合 URL の詳細�
 - `docs/ui-spec.md` — UI 仕様 (レイアウト、各ページ構成、レスポンシブ)
 - `docs/build-spec.md` — ビルド仕様 (パイプライン、設定ファイル、リンク解決)
 - `docs/blog-spec.md` — Blog 仕様 (タグ集合/階層タグページ、単一セグメント URL、タグツリー)
+- `docs/ds-spec.md` — Design System 仕様 (`/ds` のページ構成、Vault フォルダ、トークン、コンポーネント)
 - `docs/architecture.md` — アーキテクチャ (技術選定理由、ディレクトリ構成)
 - `CLAUDE.md` — Claude Code 用プロジェクトガイド

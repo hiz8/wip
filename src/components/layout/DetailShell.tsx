@@ -15,8 +15,8 @@ import type { TreeNode } from "@/lib/tree/buildTree.ts";
 import type {
   BacklinkRef,
   CalloutEntry,
-  ContentType,
   FootnoteEntry,
+  LinkableContentType,
   TocEntry,
 } from "@/types/content.ts";
 import { colors, space } from "@/styles/tokens.stylex.ts";
@@ -34,7 +34,7 @@ interface DetailShellProps {
   tree: readonly TreeNode[];
   // Blog に個別詳細ページはない (docs/blog-spec.md) ため、DetailShell は
   // Notes / Glossary / Books のみを扱う。
-  treeKind: Exclude<ContentType, "blog">;
+  treeKind: LinkableContentType;
   activeSlug: string;
   toc: readonly TocEntry[];
   backlinks: readonly BacklinkRef[];

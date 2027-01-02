@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import type {
   BaseFrontmatter,
   ContentItem,
+  DsFrontmatter,
+  DsKind,
   ImageRef,
   RenderedBlogArticle,
   RenderedBook,
@@ -16,15 +18,17 @@ import { resolveConfig } from "@/lib/config/index.ts";
 import { collectBlog, collectBooks, collectGlossary, collectNotes } from "@/lib/content/index.ts";
 import { parseMarkdownFile } from "@/lib/content/parse.ts";
 import { validateSitePageFrontmatter } from "@/lib/content/validate.ts";
+import { collectDesignSystem } from "@/lib/designSystem/collect.ts";
 import {
   pickBooksTitle,
+  pickDsTitle,
   pickGlossaryTitle,
   pickNotesTitle,
   renderBlog,
   renderContentDrafts,
 } from "@/lib/markdown/pipeline.ts";
 import { buildContentIndex, type ContentIndex } from "@/lib/linkgraph/resolve.ts";
-import { attachBacklinks, buildBacklinks } from "@/lib/linkgraph/graph.ts";
+import { attachBacklinks, buildBacklinks, type RenderedItemDraft } from "@/lib/linkgraph/graph.ts";
 import { compareByUpdatedDesc } from "@/lib/content/sort.ts";
 import {
   buildImageMapping,
@@ -45,6 +49,16 @@ import {
 /** サイト固有ページ (`/about`、`/now`) の本文。 */
 export type SitePage = Pick<RenderedItem, "html" | "footnotes" | "callouts" | "images">;
 
+export type RenderedDsPage = RenderedItemDraft<DsFrontmatter> & { dsKind: DsKind };
+
+export interface DesignSystemDataset {
+  index: RenderedDsPage | null;
+  principles: RenderedDsPage | null;
+  // order 昇順 (未指定は後ろ)、同順は title 順
+  guidelines: RenderedDsPage[];
+  componentDocs: Map<string, RenderedDsPage>;
+}
+
 export interface SiteDataset {
   notes: RenderedNote[];
   glossary: RenderedGlossaryTerm[];
@@ -61,6 +75,7 @@ export interface SiteDataset {
   coverBySlug: ReadonlyMap<string, string>;
   // Notes 収集の対象外である `_site/` から直接読み込む。ファイル不在・非公開なら null。
   sitePages: Record<keyof PagesConfig, SitePage | null>;
+  designSystem: DesignSystemDataset;
 }
 
 let cached: Promise<SiteDataset> | null = null;
@@ -69,11 +84,12 @@ let configOverride: SiteConfigParsed | null = null;
 async function build(): Promise<SiteDataset> {
   const config = configOverride ?? resolveConfig(siteConfigInput);
 
-  const [notesItems, glossaryItems, booksItems, blogItems] = await Promise.all([
+  const [notesItems, glossaryItems, booksItems, blogItems, dsItems] = await Promise.all([
     collectNotes(config),
     collectGlossary(config),
     collectBooks(config),
     collectBlog(config),
+    collectDesignSystem(config),
   ]);
 
   // Blog はリンクの受け手にならない (docs/blog-spec.md「リンクグラフへの参加」) ため、
@@ -109,6 +125,19 @@ async function build(): Promise<SiteDataset> {
   // 登録しない。backlinks も配線しない (incomingLinks は常に空) ので allDrafts には含めない。
   const blogArticles = await renderBlog(blogItems, config, index);
 
+  // ds は他コンテンツへリンクできるが、リンクの受け手は ds 同士に限る (docs/ds-spec.md
+  // 「Markdown 拡張記法とリンク解決」)。共用の index に
+  // 足すと Notes 本文から ds が解決され、同名の Note へのリンクが曖昧エラーになる。
+  // レンダリングも ds だけで呼ぶ (items に混ぜた種別は Embed の本文が展開される)。
+  // backlinks にも参加させない。
+  const dsDrafts = await renderContentDrafts<DsFrontmatter>({
+    items: dsItems,
+    config,
+    index: buildContentIndex([...allItems, ...dsItems]),
+    pickTitle: pickDsTitle,
+  });
+  const dsPages = dsDrafts.filter((draft) => isDsPage(draft));
+
   const allDrafts = [...notesDrafts, ...glossaryDrafts, ...booksDrafts];
   const backlinks = buildBacklinks(allDrafts);
 
@@ -122,6 +151,7 @@ async function build(): Promise<SiteDataset> {
     glossary,
     books,
     blog,
+    dsPages,
     [about, now].filter((page) => page !== null),
     config.content.vaultRoot,
   );
@@ -139,6 +169,7 @@ async function build(): Promise<SiteDataset> {
   const glossaryRewritten = glossary.map((item) => rewriteHtml(item));
   const booksRewritten = books.map((item) => rewriteHtml(item));
   const blogRewritten = blog.map((item) => rewriteHtml(item));
+  const dsRewritten = dsPages.map((page) => rewriteHtml(page));
 
   return {
     notes: notesRewritten,
@@ -156,6 +187,7 @@ async function build(): Promise<SiteDataset> {
       about: about && rewriteHtml(about),
       now: now && rewriteHtml(now),
     },
+    designSystem: groupDsPages(dsRewritten),
   };
 }
 
@@ -196,6 +228,7 @@ function computeImageArtifacts(
   glossary: readonly RenderedGlossaryTerm[],
   books: readonly RenderedBook[],
   blog: readonly RenderedBlogArticle[],
+  dsPages: readonly RenderedDsPage[],
   sitePages: readonly SitePage[],
   vaultRoot: string,
 ): { imageMapping: readonly ImageMappingEntry[]; coverBySlug: ReadonlyMap<string, string> } {
@@ -204,6 +237,7 @@ function computeImageArtifacts(
   for (const item of glossary) refs.push(...item.images);
   for (const item of books) refs.push(...item.images);
   for (const item of blog) refs.push(...item.images);
+  for (const page of dsPages) refs.push(...page.images);
   for (const page of sitePages) refs.push(...page.images);
 
   const bookCoverRefs: Array<{ slug: string; ref: ImageRef }> = [];
@@ -232,6 +266,29 @@ function computeImageArtifacts(
   }
 
   return { imageMapping: entries, coverBySlug };
+}
+
+// renderContentDrafts の返り値型は dsKind を必須にできないため、ここで絞り込む。
+function isDsPage(draft: RenderedItemDraft<DsFrontmatter>): draft is RenderedDsPage {
+  return draft.dsKind !== undefined;
+}
+
+function groupDsPages(pages: readonly RenderedDsPage[]): DesignSystemDataset {
+  return {
+    index: pages.find((page) => page.dsKind === "index") ?? null,
+    principles: pages.find((page) => page.dsKind === "principles") ?? null,
+    guidelines: pages.filter((page) => page.dsKind === "guidelines").toSorted(compareDsOrder),
+    componentDocs: indexBySlug(pages.filter((page) => page.dsKind === "components")),
+  };
+}
+
+function compareDsOrder(a: RenderedDsPage, b: RenderedDsPage): number {
+  const ao = a.frontmatter.order;
+  const bo = b.frontmatter.order;
+  if (ao === bo) return a.title.localeCompare(b.title, "ja");
+  if (ao === undefined) return 1;
+  if (bo === undefined) return -1;
+  return ao - bo;
 }
 
 function indexBySlug<T extends { slug: string }>(items: readonly T[]): Map<string, T> {

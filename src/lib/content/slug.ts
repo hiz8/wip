@@ -16,7 +16,7 @@ export function assertUniqueSlugs(items: ContentItem[]): void {
       throw new BuildError({
         category: "slug-collision",
         filePath: item.filePath,
-        message: `slug "${item.slug}" collides with ${existing.filePath}. Notes URLs are flat — rename one of the files.`,
+        message: `slug "${item.slug}" collides with ${existing.filePath}. Slugs must be unique within a content type — rename one of the files.`,
       });
     }
     seen.set(item.slug, item);

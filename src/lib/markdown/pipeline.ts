@@ -17,6 +17,7 @@ import type {
   BooksFrontmatter,
   CalloutEntry,
   ContentItem,
+  DsFrontmatter,
   FootnoteEntry,
   GlossaryFrontmatter,
   ImageRef,
@@ -63,7 +64,6 @@ export async function renderContentDrafts<F extends BaseFrontmatter>(
   for (const item of items) {
     parsedBodies.set(`${item.type}/${item.slug}`, mdParser.parse(item.body) as Root);
   }
-  const flatBodies = bodiesForEmbed(parsedBodies);
 
   const drafts: RenderedItemDraft<F>[] = [];
 
@@ -80,9 +80,10 @@ export async function renderContentDrafts<F extends BaseFrontmatter>(
     applyEmbed(tree, {
       index,
       fromFilePath: item.filePath,
+      fromType: item.type,
       fromSlug: item.slug,
       outgoing,
-      parsedBodies: flatBodies,
+      parsedBodies,
     });
 
     applyImage(tree, {
@@ -133,23 +134,11 @@ export async function renderContentDrafts<F extends BaseFrontmatter>(
       footnotes,
       callouts,
       images,
+      ...(item.dsKind === undefined ? {} : { dsKind: item.dsKind }),
     });
   }
 
   return drafts;
-}
-
-// applyEmbed は slug のみをキーにした map を期待する (後方互換)。一方 cross-type
-// のレンダリングは曖昧さを避けるため `${type}/${slug}` でスコープするので、ここで
-// slug キーへ畳み直して公開する。
-function bodiesForEmbed(scoped: Map<string, Root>): Map<string, Root> {
-  const flat = new Map<string, Root>();
-  for (const [key, value] of scoped.entries()) {
-    const slashIdx = key.indexOf("/");
-    const slug = slashIdx === -1 ? key : key.slice(slashIdx + 1);
-    flat.set(slug, value);
-  }
-  return flat;
 }
 
 export async function renderNotes(
@@ -269,3 +258,13 @@ function makeTitlePicker<F extends BaseFrontmatter>(
 export const pickNotesTitle = makeTitlePicker<NotesFrontmatter>((fm) => fm.title);
 export const pickGlossaryTitle = makeTitlePicker<GlossaryFrontmatter>((fm) => fm.term);
 export const pickBooksTitle = makeTitlePicker<BooksFrontmatter>((fm) => fm.aliases[0]);
+
+// H1 への fallback はしない。index と principles はファイル名が固定で slug を表示名にできないため、
+// 種類ごとの既定名を持つ。
+export function pickDsTitle(item: ContentItem<DsFrontmatter>): string {
+  const trimmed = item.frontmatter.title?.trim();
+  if (trimmed && trimmed.length > 0) return trimmed;
+  if (item.dsKind === "index") return "Design System";
+  if (item.dsKind === "principles") return "Principles";
+  return item.slug;
+}

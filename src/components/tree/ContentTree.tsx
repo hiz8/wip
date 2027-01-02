@@ -149,7 +149,7 @@ function NoteItem({
     <TreeItem
       id={node.id}
       textValue={node.title}
-      href={`/${contentType}/${node.slug}`}
+      href={node.href ?? `/${contentType}/${node.slug}`}
       {...stylex.props(styles.item(level))}
     >
       <TreeItemContent>

@@ -84,13 +84,16 @@ export default defineConfig({
     vaultRoot: process.env.VAULT_ROOT, // .env で指定
     notes: {
       path: ".", // Vault 直下
-      exclude: ["Glossary/**", "Books/**", "Clips/**", "_site/**"],
+      exclude: ["Glossary/**", "Books/**", "DesignSystem/**", "Clips/**", "_site/**"],
     },
     glossary: {
       path: "Glossary",
     },
     books: {
       path: "Books",
+    },
+    designSystem: {
+      path: "DesignSystem", // /ds の本文。docs/ds-spec.md を参照
     },
   },
 
@@ -131,11 +134,13 @@ export default defineConfig({
 
 `[[link-target]]` の解決は以下の順序で行う。
 
-1. **コンテンツタイプ明示パス** — `[[Notes/foo]]` 形式は対応するタイプのファイル名一致を優先
+1. **コンテンツタイプ明示パス** — `[[Notes/foo]]`、`[[DesignSystem/foo]]` 形式は対応するタイプのファイル名一致を優先
 2. **ファイル名一致** — 拡張子なしのファイル名と完全一致 (全コンテンツタイプ横断)
 3. **aliases 一致** — Books / Glossary の `aliases` 配列内の任意要素と完全一致
 4. **term 一致** — Glossary の `term` フィールドと完全一致
 5. **未解決** — リンクをテキスト化
+
+`DesignSystem/` のページは、`DesignSystem/` の本文からのみ解決対象とする。`DesignSystem/` の本文からは Notes / Glossary / Books と `DesignSystem/` 内の他ページへ解決し、他のコンテンツの本文からの `DesignSystem/` ページへのリンクは未解決と同じ扱いにする。詳細は `docs/ds-spec.md` を参照。
 
 ### 曖昧解決のエラー処理
 

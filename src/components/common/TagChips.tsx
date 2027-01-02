@@ -2,15 +2,16 @@ import { useMemo } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@tanstack/react-router";
 import { encodeTagToSlug } from "@/lib/tags/index.ts";
-import type { ContentType } from "@/types/content.ts";
+import type { LinkableContentType } from "@/types/content.ts";
 import { colors, radius, space, typography } from "@/styles/tokens.stylex.ts";
 
 interface TagChipsProps {
   /**
    * chip がリンクする、名前空間付きタグページのコンテンツタイプ。
    * Blog はファセット集合ベースの別 URL 体系 (docs/blog-spec.md) を使うため対象外。
+   * Design System はタグを持たないため対象外。
    */
-  type: Exclude<ContentType, "blog">;
+  type: LinkableContentType;
   tags: readonly string[];
 }
 

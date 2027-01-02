@@ -4,6 +4,7 @@ import type {
   BooksFrontmatter,
   ContentItem,
   ContentType,
+  DsFrontmatter,
   GlossaryFrontmatter,
   NotesFrontmatter,
 } from "@/types/content.ts";
@@ -18,6 +19,7 @@ const TITLE_FIELD: Record<ContentType, (fm: BaseFrontmatter) => string | undefin
   glossary: (fm) => (fm as GlossaryFrontmatter).term,
   books: (fm) => (fm as BooksFrontmatter).aliases[0],
   blog: (fm) => blogArticleTitle((fm as BlogFrontmatter).tags ?? []),
+  ds: (fm) => (fm as DsFrontmatter).title,
 };
 
 export function pickContentTitle(item: ContentItem<BaseFrontmatter>): string {

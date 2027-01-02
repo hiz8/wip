@@ -1071,13 +1071,7 @@ tests/fixtures/vault/Blog/ tests/fixtures/vault-blog-invalid/Blog/
 - ~~タグページ上部の戻るリンクをパンくずに変更~~ → 完了 (「タグページのパンくず化と Books ツリーの書名順」参照)
 - ~~Books の左サイドバーの並びを名前順に変更~~ → 完了 (同上)
 - ~~`/about` / `/now` ページの追加~~ → 完了 (「`/about` と `/now` の追加」参照)
-- `/design-system` ページの追加 (2027-01-01 追加)
-  - このサイトのデザインシステム用のページ。文章中心のコンテンツは、基本的に Obsidian Vault をソースとする
-  - 載せる内容
-    - デザイン原則
-    - デザインガイドライン
-    - デザイントークン
-    - UI コンポーネント: サイトを構成する個々のコンポーネントごとに作成し、実際の UI コンポーネントを直接表示する。テキストは「デザインガイドライン」へリンクを張るか、別途 Obsidian Vault をソースにする (どちらにするかは未定)
+- ~~`/design-system` ページの追加~~ → `/ds` として完了 (「`/ds` (Design System) の追加」参照)
 
 ### 既存資産
 
@@ -1429,6 +1423,55 @@ Vault の `_site/about.md` / `_site/now.md` を本文とする 2 ページを追
 - 本文がなくてもルートとナビは残し、見出しだけを表示する。ナビとルートは静的に決まるため
 - トップページの肩書きは `site.config.ts` の `site.description` (`static.ts` にミラー) で、`_site/about.md` とは独立している
 - どこにも表示していなかった `_site/home.md` は廃止した
+
+## `/ds` (Design System) の追加 ✅ (2027-01-02)
+
+このサイトのデザインシステムを公開する `/ds` 配下のページ群を追加した。仕様は `docs/ds-spec.md`、設計の経緯は `docs/superpowers/specs/2027-01-01-design-system-page-design.md` を参照。
+
+### 達成範囲
+
+- トップ (`/ds`)、原則、ガイドライン (一覧と各ページ)、トークン、コンポーネント (一覧と各ページ)
+- 文章は Vault の `DesignSystem/` がソース。ガイドラインは Markdown を置くだけでページが増える。フォルダは Notes の収集から除外する
+- `tokens.stylex.ts` の 5 グループ (`colors` / `space` / `radius` / `typography` / `shadow`) の一覧
+- `Icon`・`ThemeToggle`・`Tooltip` のデモ (サイトで使っている実物を描画)
+- 全ページで共通の Tree (全フォルダを初期展開)、ドットメニュー末尾の「Design System」、sitemap への追加、Pagefind の対象化 (デモ枠の中は除外)
+
+### 公開 API / 主要ファイル
+
+- `src/lib/designSystem/collect.ts` — `collectDesignSystem`。置き場所、frontmatter、未登録のコンポーネント名を検証する
+- `src/lib/designSystem/components.ts` — `DS_COMPONENTS` (コンポーネントのメタデータ)。デモは `src/components/designSystem/demos.tsx` の `DS_COMPONENT_DEMOS`
+- `src/lib/designSystem/paths.ts` — `dsPagePath`。`src/lib/linkgraph/url.ts` の `contentItemUrl` が wiki-link と Embed の URL 組み立てに使う
+- `src/lib/designSystem/sitemap.ts` — `buildDsSitemapPages` (`scripts/post-build.ts` から呼ぶ)
+- `src/lib/designSystem/tokens.ts` — `DS_COLOR_TOKENS` ほか、トークンの表示用データ
+- `src/lib/tree/buildDsTree.ts` — `buildDsTree`。`TreeNoteNode.href` と `TreeSidebar` の `defaultExpandAll` を追加した
+- `src/server/datasets.ts` — `SiteDataset.designSystem` を追加。サーバー関数は `src/server/designSystem.ts`
+- `src/components/designSystem/` — `DsShell` (全ページ共通の枠)、`DsProse`、`DsLinkList`、`TokenTables`、`DemoFrame`
+- `src/components/common/PageHeading.tsx` — `/about`・`/now` と共用する見出し
+- `src/routes/ds/` — ルート
+- `ContentType` に `"ds"` を追加し、タグ・バックリンク・詳細メタを持つ種別は `LinkableContentType` に分けた
+
+### 設計判断
+
+- `ds` はリンクグラフの受け手にしない。共用の索引に加えると Notes などの本文から `ds` が解決され、同名の Note へのリンクが曖昧エラーになる。`ds` を含む索引は `ds` のレンダリングにだけ使う。レンダリングも `ds` の項目だけで呼ぶため、種別をまたぐ Embed はテキストになる。バックリンクにも参加しない
+- 既存の Tree の行は `<a href>` ではなく、プリレンダーのリンク巡回でたどれない。そのためトップの 4 区分へのリンクと 2 つの一覧ページで、全ページへ通常のリンクを通す
+- `defineVars` は実行時に値を取り出せないため、トークンは表示用データを別に持つ。定義元との一致 (名前の集合と、ソースの静的解析による値) は `tests/lib/designSystem/tokens.test.ts` で保証する
+- `ds` の slug は Note などと重複しうるため、Embed の本文の取得と自己 Embed の判定を種別込み (`${type}/${slug}`) にした
+- `post-build.ts` は `tsx` で直接動き StyleX のコンパイルを通らないため、コンポーネントのメタデータ (`components.ts`) とデモ (`demos.tsx`) を分けた
+
+### 検証
+
+- fixtures の Vault (`tests/fixtures/vault`) で本番ビルドと post-build が成功
+- `dist/client/ds` に 10 ページを生成 (トップ、原則、トークン、ガイドライン一覧と各 2 ページ (うち 1 つは日本語と空白を含む slug)、コンポーネント一覧と各 3 ページ)。sitemap にも `/ds` 系の 10 URL を出力
+- プレビューをブラウザで確認: Tree の全展開と選択行、パンくず、目次、Marginalia、デモ枠、ダークモード、モバイル幅 (横はみ出しなし、ドロワーのトリガーあり)
+- `DesignSystem/` フォルダを取り除いた fixtures の Vault で本番ビルドと post-build が成功 (`tests/server/designSystem.test.ts` でも検証)。`/ds` 配下は 8 ページ (トップ、原則、トークン、ガイドライン一覧、コンポーネント一覧と各 3 ページ) が生成され、sitemap にも 8 URL を出力した。ガイドライン一覧には「ガイドラインはまだありません。」が表示され、Tree に `Guidelines` フォルダは出ない
+
+### 次の段階
+
+- 共通 `Button` の切り出しと掲載、掲載コンポーネントの拡充
+- ガイドラインの拡充 (Vault 側の執筆)。`DesignSystem/` の作成や既存ノートの移動は実装では行っていない
+- Notes などからのリンクとバックリンク (リンクグラフへの完全参加)
+- `TagChips` の掲載: デモ内のリンクもプリレンダーのリンク巡回の対象になり、Vault に実在しないタグへのリンクはビルドを失敗させる。実在するタグをデモへ渡す仕組みが要る
+- `Breadcrumb` の掲載: ツリードロワーのトリガーと「パンくず」ランドマークを内包し、デモに置くとページ内で重複する。デモ用に切り離せる形へ部品を整える必要がある
 
 ## ログ更新ルール
 

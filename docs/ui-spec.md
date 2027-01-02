@@ -227,6 +227,11 @@ font-family の実値は `src/styles/font-vars.css` の `--font-{sans|mono|serif
 - 本文の幅と Marginalia の配置は詳細ページと同じ
 - ナビではドットメニューの中に置く
 
+### Design System (`/ds`)
+
+- 左サイドバーは Notes / Glossary / Books と同じ Tree、本文ページは詳細ページと同じ本文幅と目次を使う。ページ構成は `docs/ds-spec.md` を参照
+- ナビではドットメニューの末尾に置く
+
 ### 一覧ページ共通
 
 - 見出し (コンテンツタイプ名) と、タグ一覧への「Tags」リンクだけを上部に置く。パンくずと説明文は載せない

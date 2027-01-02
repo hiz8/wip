@@ -15,6 +15,8 @@ import { buildSitemapEntries, renderSitemapXml } from "@/lib/feed/sitemap.ts";
 import { buildAtomEntries, renderAtomXml } from "@/lib/feed/atom.ts";
 import { buildBlogFeedEntries, buildBlogSitemapPages } from "@/lib/feed/blogFeed.ts";
 import { getBlogModel, type BlogModel } from "@/server/blog.ts";
+import { DS_COMPONENTS } from "@/lib/designSystem/components.ts";
+import { buildDsSitemapPages } from "@/lib/designSystem/sitemap.ts";
 import {
   FEED_MAX_ITEMS,
   SITE_DESCRIPTION,
@@ -149,6 +151,7 @@ async function writeSitemap(dataset: SiteDataset, blogModel: BlogModel): Promise
       glossary: dataset.glossary,
       books: dataset.books,
       blogPages: buildBlogSitemapPages(blogModel),
+      dsPages: buildDsSitemapPages({ ...dataset.designSystem, components: DS_COMPONENTS }),
     },
     SITE_URL,
   );

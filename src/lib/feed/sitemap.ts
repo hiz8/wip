@@ -1,4 +1,5 @@
 import type { ContentType, RenderedItem } from "@/types/content.ts";
+import type { DsSitemapPage } from "@/lib/designSystem/sitemap.ts";
 import { compareByUpdatedDesc } from "@/lib/content/sort.ts";
 import { aggregateTags, encodeTagToSlug } from "@/lib/tags/index.ts";
 import type { BlogSitemapPage } from "./blogFeed.ts";
@@ -16,6 +17,7 @@ export interface SitemapInput {
   glossary: ReadonlyArray<SitemapItem>;
   books: ReadonlyArray<SitemapItem>;
   blogPages: ReadonlyArray<BlogSitemapPage>;
+  dsPages: ReadonlyArray<DsSitemapPage>;
 }
 
 const compareSitemapItemUpdatedDesc = compareByUpdatedDesc<SitemapItem>(
@@ -39,7 +41,7 @@ export function buildSitemapEntries(input: SitemapInput, siteUrl: string): Sitem
   pushTagPages(entries, input.notes, "notes", siteUrl);
   pushTagPages(entries, input.glossary, "glossary", siteUrl);
   pushTagPages(entries, input.books, "books", siteUrl);
-  for (const page of input.blogPages) {
+  for (const page of [...input.blogPages, ...input.dsPages]) {
     const loc = joinSiteUrl(siteUrl, page.path);
     entries.push(page.lastmod ? { loc, lastmod: page.lastmod } : { loc });
   }

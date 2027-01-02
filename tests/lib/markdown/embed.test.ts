@@ -47,15 +47,16 @@ describe("applyEmbed", () => {
     const items = [note("host"), note("target")];
     const index = buildContentIndex(items);
     const parsedBodies = new Map<string, Root>([
-      ["host", parse("![[target]]")],
-      ["target", parse("# Target\n\n本文。")],
+      ["notes/host", parse("![[target]]")],
+      ["notes/target", parse("# Target\n\n本文。")],
     ]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     const outgoing: OutgoingLink[] = [];
     applyEmbed(tree, {
       index,
       fromFilePath: "host.md",
+      fromType: "notes",
       fromSlug: "host",
       outgoing,
       parsedBodies,
@@ -72,16 +73,17 @@ describe("applyEmbed", () => {
     const items = [note("host"), note("target"), note("grandchild")];
     const index = buildContentIndex(items);
     const parsedBodies = new Map<string, Root>([
-      ["host", parse("![[target]]")],
-      ["target", parse("# Target\n\n![[grandchild]]")],
-      ["grandchild", parse("# Grandchild")],
+      ["notes/host", parse("![[target]]")],
+      ["notes/target", parse("# Target\n\n![[grandchild]]")],
+      ["notes/grandchild", parse("# Grandchild")],
     ]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     const outgoing: OutgoingLink[] = [];
     applyEmbed(tree, {
       index,
       fromFilePath: "host.md",
+      fromType: "notes",
       fromSlug: "host",
       outgoing,
       parsedBodies,
@@ -102,13 +104,14 @@ describe("applyEmbed", () => {
   it("自己 Embed は BuildError", () => {
     const items = [note("host")];
     const index = buildContentIndex(items);
-    const parsedBodies = new Map<string, Root>([["host", parse("![[host]]")]]);
+    const parsedBodies = new Map<string, Root>([["notes/host", parse("![[host]]")]]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     expect(() =>
       applyEmbed(tree, {
         index,
         fromFilePath: "host.md",
+        fromType: "notes",
         fromSlug: "host",
         outgoing: [],
         parsedBodies,
@@ -119,13 +122,14 @@ describe("applyEmbed", () => {
   it("未解決の Embed はテキスト化", async () => {
     const items = [note("host")];
     const index = buildContentIndex(items);
-    const parsedBodies = new Map<string, Root>([["host", parse("![[ghost]]")]]);
+    const parsedBodies = new Map<string, Root>([["notes/host", parse("![[ghost]]")]]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     const outgoing: OutgoingLink[] = [];
     applyEmbed(tree, {
       index,
       fromFilePath: "host.md",
+      fromType: "notes",
       fromSlug: "host",
       outgoing,
       parsedBodies,
@@ -141,14 +145,15 @@ describe("applyEmbed", () => {
     const items = [note("host"), note("target")];
     const index = buildContentIndex(items);
     const parsedBodies = new Map<string, Root>([
-      ["host", parse("![[target]]")],
-      ["target", parse(["本文に[^a]脚注。", "", "[^a]: 埋め込み側の脚注本文。"].join("\n"))],
+      ["notes/host", parse("![[target]]")],
+      ["notes/target", parse(["本文に[^a]脚注。", "", "[^a]: 埋め込み側の脚注本文。"].join("\n"))],
     ]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     applyEmbed(tree, {
       index,
       fromFilePath: "host.md",
+      fromType: "notes",
       fromSlug: "host",
       outgoing: [],
       parsedBodies,
@@ -170,13 +175,14 @@ describe("applyEmbed", () => {
   it("画像拡張子の Embed は image ノードに変換", async () => {
     const items = [note("host")];
     const index = buildContentIndex(items);
-    const parsedBodies = new Map<string, Root>([["host", parse("![[picture.png|代替]]")]]);
+    const parsedBodies = new Map<string, Root>([["notes/host", parse("![[picture.png|代替]]")]]);
 
-    const tree = structuredClone(parsedBodies.get("host")!) as Root;
+    const tree = structuredClone(parsedBodies.get("notes/host")!) as Root;
     const outgoing: OutgoingLink[] = [];
     applyEmbed(tree, {
       index,
       fromFilePath: "host.md",
+      fromType: "notes",
       fromSlug: "host",
       outgoing,
       parsedBodies,

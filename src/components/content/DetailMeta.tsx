@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { TagChips } from "@/components/common/TagChips.tsx";
-import type { ContentType } from "@/types/content.ts";
+import type { LinkableContentType } from "@/types/content.ts";
 import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 
 /** 詳細ページの本文の外に表示するメタ情報。持たない項目は省略する。 */
@@ -12,7 +12,7 @@ export interface DetailMetaData {
 }
 
 interface DetailMetaProps {
-  type: Exclude<ContentType, "blog">;
+  type: LinkableContentType;
   meta: DetailMetaData;
 }
 

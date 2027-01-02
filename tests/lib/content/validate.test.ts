@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isPublished,
   validateBooksFrontmatter,
+  validateDsFrontmatter,
   validateGlossaryFrontmatter,
   validateNotesFrontmatter,
 } from "@/lib/content/validate.ts";
@@ -203,5 +204,38 @@ describe("isPublished", () => {
 
   it("published は公開", () => {
     expect(isPublished({ status: "published" })).toBe(true);
+  });
+});
+
+describe("validateDsFrontmatter", () => {
+  it("全項目が任意で、未知のキーは無視する", () => {
+    expect(validateDsFrontmatter({}, "DesignSystem/index.md")).toEqual({});
+    const fm = validateDsFrontmatter(
+      {
+        title: "T",
+        summary: "S",
+        order: "2",
+        updated: "2026-05-24",
+        tags: [],
+        featured: false,
+        created: "2026-05-24",
+      },
+      "DesignSystem/guidelines/a.md",
+    );
+    expect(fm.title).toBe("T");
+    expect(fm.summary).toBe("S");
+    expect(fm.order).toBe(2);
+    expect(fm.updated).toBe("2026-05-24");
+  });
+
+  it("draft: true は status: draft になる", () => {
+    expect(validateDsFrontmatter({ draft: true }, "x.md").status).toBe("draft");
+  });
+
+  it("draft と status の併記、数値でない order はエラー", () => {
+    expect(() => validateDsFrontmatter({ draft: true, status: "draft" }, "x.md")).toThrow(
+      BuildError,
+    );
+    expect(() => validateDsFrontmatter({ order: "abc" }, "x.md")).toThrow(BuildError);
   });
 });

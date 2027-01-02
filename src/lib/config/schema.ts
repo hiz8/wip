@@ -28,7 +28,7 @@ const notesContentSchema = z.object({
   path: z.string().default("."),
   exclude: z
     .array(z.string())
-    .default(["Glossary/**", "Books/**", "Blog/**", "Clips/**", "_site/**"]),
+    .default(["Glossary/**", "Books/**", "Blog/**", "Clips/**", "_site/**", "DesignSystem/**"]),
 });
 
 const glossaryContentSchema = z.object({
@@ -45,12 +45,17 @@ const blogContentSchema = z.object({
   timezone: z.string().default("+09:00"),
 });
 
+const designSystemContentSchema = z.object({
+  path: z.string().default("DesignSystem"),
+});
+
 const contentSchema = z.object({
   vaultRoot: z.string().min(1, "content.vaultRoot must not be empty"),
   notes: notesContentSchema.prefault({}),
   glossary: glossaryContentSchema.prefault({}),
   books: booksContentSchema.prefault({}),
   blog: blogContentSchema.prefault({}),
+  designSystem: designSystemContentSchema.prefault({}),
 });
 
 const pagesSchema = z

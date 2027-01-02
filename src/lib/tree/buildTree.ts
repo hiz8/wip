@@ -15,6 +15,8 @@ export interface TreeNoteNode {
   slug: string;
   title: string;
   path: string;
+  // URL が `/${contentType}/${slug}` の形にならないノードだけが指定する
+  href?: string;
 }
 
 export type TreeNode = TreeFolderNode | TreeNoteNode;

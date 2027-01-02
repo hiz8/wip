@@ -4,8 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 import { TreeDrawerTrigger } from "@/components/layout/TreeDrawerTrigger.tsx";
 
-export type CrumbRootTo = "/notes" | "/glossary" | "/books";
-type CrumbMiddleTo = "/notes/tags" | "/glossary/tags" | "/books/tags";
+export type CrumbRootTo = "/notes" | "/glossary" | "/books" | "/ds";
+export type CrumbMiddleTo =
+  | "/notes/tags"
+  | "/glossary/tags"
+  | "/books/tags"
+  | "/ds/guidelines"
+  | "/ds/components";
 
 interface BreadcrumbProps {
   /** 先頭セグメントのラベル。rootTo を与えるとカテゴリトップへのリンクになる。 */
@@ -13,8 +18,8 @@ interface BreadcrumbProps {
   rootTo?: CrumbRootTo;
   /** 中間セグメント (Notes のフォルダ名、Glossary のかな行など)。null は省略。 */
   middle?: string | null | undefined;
-  /** 中間セグメントのリンク先。対応するページがある場合 (タグ一覧) だけ指定する。 */
-  middleTo?: CrumbMiddleTo;
+  /** 中間セグメントのリンク先。対応するページがある場合 (タグ一覧、区分の一覧) だけ指定する。 */
+  middleTo?: CrumbMiddleTo | undefined;
   current: string;
 }
 
