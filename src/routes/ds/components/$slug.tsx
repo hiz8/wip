@@ -13,8 +13,6 @@ import { dsComponentTreeSlug } from "@/lib/tree/buildDsTree.ts";
 import { getDsComponentDocData } from "@/server/designSystem.ts";
 import { colors, space } from "@/styles/tokens.stylex.ts";
 
-const NO_TOC: never[] = [];
-
 const styles = stylex.create({
   doc: {
     paddingTop: space.s6,
@@ -57,7 +55,7 @@ function ComponentPage() {
       crumb={crumb}
       title={meta.name}
       lead={meta.summary}
-      toc={doc?.toc ?? NO_TOC}
+      toc={doc?.toc}
       hasMarginalia={hasDsMarginalia(doc)}
       indexHeading
     >

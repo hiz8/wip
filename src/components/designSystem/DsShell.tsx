@@ -20,7 +20,8 @@ interface DsShellProps {
   };
   title: string;
   lead?: string | null;
-  toc: readonly TocEntry[];
+  /** 省略時は目次なし。 */
+  toc?: readonly TocEntry[] | undefined;
   hasMarginalia: boolean;
   /**
    * 見出しと補足文を Pagefind の索引対象にする。本文が Vault 由来でないページで使う
@@ -29,6 +30,9 @@ interface DsShellProps {
   indexHeading?: boolean;
   children: ReactNode;
 }
+
+// toc の既定値。props の既定値に [] を直接書くと、描画のたびに新しい配列になり useMemo が無効になる。
+const NO_TOC: readonly TocEntry[] = [];
 
 // 同一ファイルのフラットな文字列 const にする理由は AppShell.tsx を参照。
 // 上限が .98 の理由は DetailLayout.tsx を参照。
@@ -47,7 +51,7 @@ export function DsShell({
   crumb,
   title,
   lead,
-  toc,
+  toc = NO_TOC,
   hasMarginalia,
   indexHeading = false,
   children,

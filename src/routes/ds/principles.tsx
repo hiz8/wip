@@ -8,7 +8,6 @@ import { DS_TREE_SLUG } from "@/lib/tree/buildDsTree.ts";
 import { getDsStaticPageData } from "@/server/designSystem.ts";
 
 const CRUMB = { current: "Principles" };
-const NO_TOC: never[] = [];
 
 export const Route = createFileRoute("/ds/principles")({
   loader: () => getDsStaticPageData({ data: { page: "principles" } }),
@@ -28,7 +27,7 @@ function PrinciplesPage() {
       activeSlug={DS_TREE_SLUG.principles}
       crumb={CRUMB}
       title={page?.title ?? "Principles"}
-      toc={page?.toc ?? NO_TOC}
+      toc={page?.toc}
       hasMarginalia={hasDsMarginalia(page)}
     >
       <DsProse page={page} />

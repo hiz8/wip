@@ -7,7 +7,6 @@ import { DS_COMPONENTS, type DsComponentMeta } from "@/lib/designSystem/componen
 import { makeTitle } from "@/lib/seo/title.ts";
 
 const CRUMB = { current: "Components" };
-const NO_TOC: never[] = [];
 
 export const Route = createFileRoute("/ds/components/")({
   head: () => ({
@@ -21,7 +20,7 @@ export const Route = createFileRoute("/ds/components/")({
 
 function ComponentListPage() {
   return (
-    <DsShell activeSlug={null} crumb={CRUMB} title="Components" toc={NO_TOC} hasMarginalia={false}>
+    <DsShell activeSlug={null} crumb={CRUMB} title="Components" hasMarginalia={false}>
       <DsLinkList>
         {DS_COMPONENTS.map((component) => (
           <ComponentItem key={component.slug} {...component} />

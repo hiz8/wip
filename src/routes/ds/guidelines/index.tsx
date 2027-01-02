@@ -7,7 +7,6 @@ import { makeTitle } from "@/lib/seo/title.ts";
 import { getDsGuidelineListData, type DsPageDto } from "@/server/designSystem.ts";
 
 const CRUMB = { current: "Guidelines" };
-const NO_TOC: never[] = [];
 
 export const Route = createFileRoute("/ds/guidelines/")({
   loader: () => getDsGuidelineListData(),
@@ -23,7 +22,7 @@ export const Route = createFileRoute("/ds/guidelines/")({
 function GuidelineListPage() {
   const guidelines = Route.useLoaderData();
   return (
-    <DsShell activeSlug={null} crumb={CRUMB} title="Guidelines" toc={NO_TOC} hasMarginalia={false}>
+    <DsShell activeSlug={null} crumb={CRUMB} title="Guidelines" hasMarginalia={false}>
       <DsLinkList emptyMessage="ガイドラインはまだありません。">
         {guidelines.map((guideline) => (
           <GuidelineItem key={guideline.slug} {...guideline} />

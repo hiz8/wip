@@ -11,7 +11,6 @@ import { getDsStaticPageData } from "@/server/designSystem.ts";
 import { space } from "@/styles/tokens.stylex.ts";
 
 const CRUMB = { current: "Overview" };
-const NO_TOC: never[] = [];
 
 const styles = stylex.create({
   // 本文の末尾に float した Marginalia の下にリンク一覧を置く。
@@ -39,7 +38,7 @@ function DesignSystemPage() {
       activeSlug={DS_TREE_SLUG.overview}
       crumb={CRUMB}
       title={page?.title ?? "Design System"}
-      toc={NO_TOC}
+
       hasMarginalia={hasDsMarginalia(page)}
     >
       <DsProse page={page} />
