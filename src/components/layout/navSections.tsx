@@ -76,5 +76,5 @@ export const MENU_NAV_SECTIONS: MenuNavSection[] = [
   },
   { to: "/about", label: "About", isActive: sectionActive("/about") },
   { to: "/now", label: "Now", isActive: sectionActive("/now") },
-  { to: "/ds", label: "Design System", isActive: sectionActive("/ds") },
+  { to: "/ds", label: CONTENT_TYPE_LABELS.ds, isActive: sectionActive("/ds") },
 ];
