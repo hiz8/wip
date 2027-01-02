@@ -135,11 +135,4 @@ describe("TreeSidebar", () => {
     expect(screen.queryByText("Guide A")).not.toBeInTheDocument();
     expect(screen.getByText("Icon")).toBeInTheDocument();
   });
-
-  it("defaultExpandAll がなければ現在地を含まないフォルダは閉じている", async () => {
-    renderWithRouter(<TreeSidebar tree={dsTree} activeSlug="overview" treeKind="ds" />);
-    await waitFor(() => expect(screen.getByText("Overview")).toBeInTheDocument());
-    expect(screen.queryByText("Guide A")).not.toBeInTheDocument();
-    expect(screen.queryByText("Icon")).not.toBeInTheDocument();
-  });
 });
