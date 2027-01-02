@@ -37,8 +37,8 @@ export function buildDsTree(input: {
   );
 
   return [
-    leaf(DS_TREE_SLUG.overview, "Overview", dsPagePath("index", "")),
-    leaf(DS_TREE_SLUG.principles, "Principles", dsPagePath("principles", "")),
+    leaf(DS_TREE_SLUG.overview, "Overview", dsPagePath("index", "index")),
+    leaf(DS_TREE_SLUG.principles, "Principles", dsPagePath("principles", "principles")),
     ...(guidelines.length === 0 ? [] : [folder("guidelines", "Guidelines", guidelines)]),
     leaf(DS_TREE_SLUG.tokens, "Tokens", "/ds/tokens"),
     folder("components", "Components", components),
