@@ -4,7 +4,7 @@ import { colors, space, typography } from "@/styles/tokens.stylex.ts";
 interface PageHeadingProps {
   title: string;
   /** 見出し直下の補足文。 */
-  lead?: string | null;
+  lead?: string | undefined;
 }
 
 const styles = stylex.create({
@@ -28,7 +28,7 @@ const styles = stylex.create({
 });
 
 export function PageHeading({ title, lead }: PageHeadingProps) {
-  const hasLead = lead !== undefined && lead !== null && lead !== "";
+  const hasLead = lead !== undefined && lead !== "";
   return (
     <>
       <h1 {...stylex.props(styles.heading, hasLead && styles.headingWithLead)}>{title}</h1>

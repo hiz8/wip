@@ -19,7 +19,7 @@ interface DsShellProps {
     current: string;
   };
   title: string;
-  lead?: string | null;
+  lead?: string | undefined;
   /** 省略時は目次なし。 */
   toc?: readonly TocEntry[] | undefined;
   hasMarginalia: boolean;
@@ -77,7 +77,7 @@ export function DsShell({
           current={current}
         />
         <div data-pagefind-body={indexHeading ? "" : undefined}>
-          <PageHeading title={title} lead={lead ?? null} />
+          <PageHeading title={title} lead={lead} />
         </div>
       </>
     ),
