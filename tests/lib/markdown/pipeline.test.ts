@@ -172,7 +172,7 @@ describe("renderContentDrafts (Design System)", () => {
     await expect(render(ds, dsIndex)).rejects.toThrow(BuildError);
   }, 30_000);
 
-  it("Notes 本文から ds ページへの wiki-link はテキストになり、同名 Note は従来どおり解決される", async () => {
+  it("Notes 本文から ds ページへの wiki-link はテキストになり、同名 Note は Note に解決される", async () => {
     const { notes, notesIndex } = fixture({ noteA: "[[g1]] [[same]]" });
     const [noteA] = await render(notes, notesIndex);
     expect(noteA!.html).not.toContain("/ds/");
