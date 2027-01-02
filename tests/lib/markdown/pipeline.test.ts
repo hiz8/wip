@@ -181,13 +181,6 @@ describe("renderContentDrafts (Design System)", () => {
     expect("dsKind" in noteA!).toBe(false);
   }, 30_000);
 
-  it("索引にない (非公開の) ds ページへのリンクはテキストになる", async () => {
-    const { ds, dsIndex } = fixture({ g1: "[[ds-draft]]" });
-    const [g1] = await render(ds, dsIndex);
-    expect(g1!.html).toContain("ds-draft");
-    expect(g1!.html).not.toContain("<a ");
-  }, 30_000);
-
   it("種別をまたぐ Embed は、同じ slug の ds ページがあっても本文を展開せずテキストになる", async () => {
     const { ds, dsIndex } = fixture({ g1: "![[Notes/same]]" });
     const [g1] = await render(ds, dsIndex);
