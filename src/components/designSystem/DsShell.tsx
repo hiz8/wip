@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useLoaderData } from "@tanstack/react-router";
 import { useMemo, type ReactNode } from "react";
 import { Breadcrumb, type CrumbMiddleTo } from "@/components/common/Breadcrumb.tsx";
+import { CONTENT_TYPE_LABELS } from "@/components/common/contentTypeLabels.ts";
 import { PageHeading } from "@/components/common/PageHeading.tsx";
 import { hasToc } from "@/components/content/Toc.tsx";
 import { TocDisclosure } from "@/components/content/TocDisclosure.tsx";
@@ -70,7 +71,7 @@ export function DsShell({
     () => (
       <>
         <Breadcrumb
-          rootLabel="Design System"
+          rootLabel={CONTENT_TYPE_LABELS.ds}
           rootTo="/ds"
           middle={middleLabel}
           middleTo={middleTo}
