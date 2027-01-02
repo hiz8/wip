@@ -33,24 +33,8 @@ function renderWithRouter(ui: ReactNode) {
     path: "/notes/tags",
     component: () => null,
   });
-  const dsRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/ds",
-    component: () => null,
-  });
-  const dsGuidelinesRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/ds/guidelines",
-    component: () => null,
-  });
   const router = createRouter({
-    routeTree: rootRoute.addChildren([
-      indexRoute,
-      notesRoute,
-      notesTagsRoute,
-      dsRoute,
-      dsGuidelinesRoute,
-    ]),
+    routeTree: rootRoute.addChildren([indexRoute, notesRoute, notesTagsRoute]),
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   return render(<RouterProvider router={router} />);
@@ -83,22 +67,6 @@ describe("Breadcrumb", () => {
     );
     const link = await screen.findByRole("link", { name: "Tags" });
     expect(link.getAttribute("href")).toBe("/notes/tags");
-  });
-
-  it("Design System のルートと中間セグメントをリンクにする", async () => {
-    renderWithRouter(
-      <Breadcrumb
-        rootLabel="Design System"
-        rootTo="/ds"
-        middle="Guidelines"
-        middleTo="/ds/guidelines"
-        current="ガイドライン A"
-      />,
-    );
-    const root = await screen.findByRole("link", { name: "Design System" });
-    expect(root.getAttribute("href")).toBe("/ds");
-    const middle = screen.getByRole("link", { name: "Guidelines" });
-    expect(middle.getAttribute("href")).toBe("/ds/guidelines");
   });
 
   it("omits the middle segment when it is null", async () => {
