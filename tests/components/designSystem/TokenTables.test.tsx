@@ -19,18 +19,13 @@ function swatchBases(name: string) {
 }
 
 describe("TokenTables", () => {
-  it("5 グループを見出し付きで描画する", () => {
+  // 目次の現在地表示は data-heading-id を持つ section を監視する (useTocActive)。
+  it("5 グループを、目次が追跡できる section と見出しで描画する", () => {
     render(<TokenTables />);
     for (const { id, title } of TOKEN_SECTIONS) {
-      expect(screen.getByRole("heading", { level: 2, name: title })).toHaveAttribute("id", id);
-    }
-  });
-
-  // 目次の現在地表示は data-heading-id を持つ section を監視する (useTocActive)。
-  it("各グループを目次が追跡できる section にする", () => {
-    const { container } = render(<TokenTables />);
-    for (const { id } of TOKEN_SECTIONS) {
-      expect(container.querySelector(`section[data-heading-id="${id}"] > h2#${id}`)).not.toBeNull();
+      const heading = screen.getByRole("heading", { level: 2, name: title });
+      expect(heading).toHaveAttribute("id", id);
+      expect(heading.closest("section")).toHaveAttribute("data-heading-id", id);
     }
   });
 
