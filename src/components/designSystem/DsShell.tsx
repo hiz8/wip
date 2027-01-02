@@ -19,7 +19,6 @@ interface DsShellProps {
     current: string;
   };
   title: string;
-  /** 見出し直下の補足文。 */
   lead?: string | null;
   toc: readonly TocEntry[];
   hasMarginalia: boolean;
