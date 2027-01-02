@@ -10,6 +10,7 @@ interface TagIndexListProps {
   /**
    * リンクが指す、名前空間付きタグページのコンテンツタイプ。
    * Blog はファセット集合ベースの別 URL 体系 (docs/blog-spec.md) を使うため対象外。
+   * Design System はタグを持たないため対象外。
    */
   type: LinkableContentType;
   tags: readonly TagCount[];
